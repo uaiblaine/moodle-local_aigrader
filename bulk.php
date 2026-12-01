@@ -48,6 +48,7 @@ $confirm = optional_param('confirm', 0, PARAM_BOOL);
 require_login($course, false, $cm);
 $context = context_module::instance($cm->id);
 require_capability('local/aigrader:use', $context);
+\local_aigrader\availability::require_available_in_course($course);
 require_sesskey();
 
 // Validate action.
@@ -113,9 +114,13 @@ foreach ($rows as $r) {
 
 // Classify each row up front so both the confirmation page and the executor
 // see exactly the same eligibility verdicts.
+// With a rubric / marking guide active, grades cannot be published from
+// here; classify() turns every approve_publish row into a skip.
+$advancedgrading = !\local_aigrader\grading_scale::for_assign($assign, $context)->can_publish();
+
 $applicable = [];
 foreach ($rowsbyid as $sid => $row) {
-    $applicable[$sid] = dispatcher::classify($action, $row);
+    $applicable[$sid] = dispatcher::classify($action, $row, $advancedgrading);
 }
 
 $okcount = 0;

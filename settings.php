@@ -59,5 +59,39 @@ if ($hassiteconfig) {
         8
     ));
 
+    // 4. Keep the student's name out of what is sent to the AI provider.
+    $settings->add(new admin_setting_configcheckbox(
+        'local_aigrader/redactnames',
+        get_string('setting_redactnames', 'local_aigrader'),
+        get_string('setting_redactnames_desc', 'local_aigrader'),
+        1
+    ));
+
+    // 5. Where AI Grader Pro is available. Both empty = every course.
+    $settings->add(new admin_setting_heading(
+        'local_aigrader/availabilityheading',
+        get_string('setting_availability_heading', 'local_aigrader'),
+        get_string('setting_availability_heading_desc', 'local_aigrader')
+    ));
+    // The category list is loaded only when the page is shown. It must be a
+    // Closure: an [class, method] array is also an array, and the setting
+    // would take its two strings as the choices.
+    $settings->add(new admin_setting_configmultiselect(
+        'local_aigrader/allowedcategories',
+        get_string('setting_allowedcategories', 'local_aigrader'),
+        get_string('setting_allowedcategories_desc', 'local_aigrader'),
+        [],
+        fn(): array => \local_aigrader\availability::get_category_choices()
+    ));
+    $settings->add(new admin_setting_configtextarea(
+        'local_aigrader/allowedcourses',
+        get_string('setting_allowedcourses', 'local_aigrader'),
+        get_string('setting_allowedcourses_desc', 'local_aigrader'),
+        '',
+        PARAM_RAW_TRIMMED,
+        40,
+        5
+    ));
+
     $ADMIN->add('localplugins', $settings);
 }

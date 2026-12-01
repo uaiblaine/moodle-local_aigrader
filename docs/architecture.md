@@ -187,12 +187,23 @@ Per-format handlers live in `classes/extractor/`:
 - `text_extractor` — `.txt`, `.md`, plain source code (20+ languages
   by extension).
 - `docx_extractor` — `.docx` via direct ZIP+XML parsing (no LibreOffice).
+- `pptx_extractor` — `.pptx`, slides in the order of
+  `ppt/presentation.xml` (not file-name order) with speaker notes.
+- `odf_extractor` — `.odt` and `.odp` (`content.xml` body only, no
+  tracked deletions or comments; slides split for presentations).
 - `pdf_extractor` — `.pdf` up to 5 MB via vendored `smalot/pdfparser`
   (under `thirdparty/vendor/`, declared in `thirdpartylibs.xml`).
 - `ipynb_extractor` — Jupyter notebooks; strips outputs by default to
   avoid embedded base64 images bloating the prompt.
-- `zip_extractor` — recurses into ZIPs and dispatches each entry to
-  the right inner extractor.
+- `zip_extractor` — reads the entries of a ZIP: text and code as they
+  are, `.docx`/`.pptx`/`.odt`/`.odp` through their extractors.
+
+When the site setting `redactnames` is on (default), the dispatcher
+passes the final text and warnings through `name_redactor`, which
+replaces the student's name parts, email, username and ID number with
+`[STUDENT]`. It happens in the dispatcher so the prompt, the audit log
+and the review page's "Submission as seen by the AI" all show the same
+text.
 
 Each returns an `extraction_result` value object with `text`,
 `warnings`, `is_needs_review`, and `error`. The dispatcher aggregates
@@ -218,13 +229,13 @@ old logs stay parseable.
   (`--- CRITERIA ---`, `--- SUBMISSION ---`) to help small models
   separate them.
 - `metadata` — `submissionid`, `assignid`, `courseid`, `studentid`,
-  `model_override`, etc. Used by the manager to update rows after
+  `language`, etc. Used by the manager to update rows after
   the call; never sent to the LLM.
 
 The output is a `built_prompt` value object whose `hash()` is the
 SHA-256 of `system_message . "\n--- TASK ---\n" . user_message`. The
-hash is logged (not the raw prompt) so duplicate-prompt detection and
-caching can be added later without rewriting the audit table.
+hash is logged next to the full prompt so duplicate-prompt detection
+and caching can be added later without rewriting the audit table.
 
 Note: at runtime the system+user messages are concatenated again in
 `manager::grade_submission()` because Moodle 4.5's AI Subsystem
@@ -246,7 +257,9 @@ Per-assignment config. Unique on `assignid`. Holds:
 - `source` — `manual` | `rubric_imported` | `rubric_edited` (the
   rubric importer pre-fills criteria from Moodle's advanced grading
   rubric when present).
-- `model_override`, `language_override` — per-assignment escape hatches.
+- `language_override` — per-assignment feedback language.
+- `model_override` — unused since v1.0.27 (Moodle's AI Subsystem cannot
+  choose a model per request); kept so older backups restore cleanly.
 
 ### `local_aigrader_submission`
 
@@ -263,10 +276,10 @@ text, prompt hash, model, provider, token counts, cost, duration,
 proposed and final grades, and the teacher_edits diff JSON. This is
 the table compliance officers read.
 
-The `prompt_text` column will be encrypted at-rest in v0.3
-(MariaDB transparent encryption + per-deployment key); for now it's
-plain so dev environments stay easy. The hash column is the durable
-identity of a prompt across encryption changes.
+The `prompt_text` column is stored in plain text, like the submission
+itself in mod_assign. Sites that need at-rest encryption can use their
+database's transparent encryption. The hash column is the durable
+identity of a prompt.
 
 ## 8. The privacy provider
 
@@ -279,12 +292,11 @@ identity of a prompt across encryption changes.
   `final_grader` / `userid` and students as `studentid`).
 - **`export_user_data()`** — exports a per-user JSON tree under the
   module subcontext, with one section per table.
-- **`delete_data_for_*()`** — destructive deletion for GDPR Article 17
-  requests. The audit log is preserved as required for high-risk AI
-  systems EXCEPT for personally identifying free-text fields, which
-  are scrubbed (`prompt_text` is anonymised to "[deleted by GDPR
-  request on YYYY-MM-DD]"; the hash, model, token counts, duration
-  and grade columns are retained).
+- **`delete_data_for_*()`** — deletion for GDPR Article 17 requests.
+  For a student, their proposal rows and audit log rows (prompt text
+  included) are deleted. For a teacher, the rows are kept and the
+  teacher is anonymised (`userid`, `final_grader`, `usermodified` set
+  to 0), so the grading history of other people survives.
 
 Test coverage lives in `tests/privacy/provider_test.php`.
 
@@ -312,7 +324,13 @@ removed in v1.0.6).
 `classes\task\grade_submission` is a `\core\task\adhoc_task` that calls
 `manager::grade_submission()` for a single `submissionid` carried in
 its custom data. Enqueued by the bulk dispatcher (and by `retry.php`)
-when work needs to happen outside the request lifecycle.
+when work needs to happen outside the request lifecycle, and by
+`autograde::queue_for_submission()` from the observer of
+`\mod_assign\event\assessable_submitted` when the assignment has
+"Grade automatically when a student submits" on. That task runs as the
+teacher who saved the setting (the site admin if that teacher lost
+`local/aigrader:use`), is queued once per submission, and is not queued
+over a `teacher_reviewed` or `published` row.
 
 Failures are retried with Moodle's standard adhoc-task exponential
 backoff. After max retries the task is buried; the row stays in
@@ -416,11 +434,11 @@ they don't get "fixed" by accident.
   refactor that left it null (e.g. "system auto-publish if confidence
   ≥ 0.95") would break the contract — and the privacy export would
   no longer be able to attribute the grade to a person.
-- **Why the audit log keeps `prompt_text` in plaintext today?**
-  Trade-off between developer ergonomics and at-rest encryption
-  effort. The hash is the durable identity; the body will be moved
-  to an encrypted column in v0.3. Pilots that need encryption now
-  can use MariaDB / PostgreSQL TDE.
+- **Why the audit log keeps `prompt_text` in plaintext?** The
+  student's text already sits in plain text in mod_assign's own
+  tables; encrypting only our copy would add key management without
+  changing the exposure. Sites that need encryption can use MariaDB /
+  PostgreSQL TDE.
 
 ## 15. Where to start when porting
 

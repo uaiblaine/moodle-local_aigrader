@@ -5,65 +5,202 @@ here. The format follows [Keep a Changelog](https://keepachangelog.com/),
 versions follow Moodle's `YYYYMMDDXX` plugin-version convention with a
 parallel semantic-style release name.
 
-## [v1.0.28-beta] — 2026-07-31
+## [v1.2.0] — 2026-10-25
+
+First stable release (`MATURITY_STABLE`).
+
+### Added
+
+- **Notebooks without saved outputs are flagged.** When a Jupyter
+  notebook has code but no outputs (it was not run before saving, or its
+  outputs were cleared), the file does not show whether the code runs or
+  what it produces. The prompt now tells the AI so, and not to assume
+  those results, and the teacher sees a warning under "Submission as
+  seen by the AI". New string `extract_ipynb_no_outputs` in the five
+  languages.
+
+### Changed
+
+- Personal names removed from older changelog entries, a code comment
+  and a test name.
+- Test counts updated everywhere: 148 PHPUnit tests, 18 Behat
+  scenarios.
+
+## [v1.1.2-beta] — 2026-10-25
 
 ### Fixed
 
-- **Fatal error on every course backup containing an activity** —
-  `backup_local_aigrader_plugin::define_module_plugin_structure()` called
-  `get_element()` on `$this->connectionpoint`, which is a plain string at
-  that stage. The backup engine invokes this class for every module of
-  every backup, so any course backup with at least one activity died with
-  "Call to a member function get_element() on string". The module-type
-  guard now reads `$this->task->get_modulename()`, mirroring the paired
-  restore class.
-- **Per-assignment configuration was silently missing from backups** — the
-  source-table condition used `backup::VAR_PARENTID`, which resolves to the
-  `<module>` element id (the course-module id), never matching
-  `local_aigrader_assign.assignid`. Now uses `backup::VAR_ACTIVITYID` (the
-  assign instance id), matching what the restore side rebinds via
-  `get_activityid()`.
-- **Restored configuration bound to the wrong assign** — the restore plugin
-  wrote the row at module.xml processing time, before the activity structure
-  step creates the new assign instance, so `get_activityid()` still referenced
-  the old activity (on a same-site duplicate this overwrote the SOURCE
-  assignment's configuration). Rows are now stashed during processing and
-  written in `after_restore_module()`, which the restore plan launches after
-  the whole task has executed.
+- After **Grade with AI**, the confirmation message pointed to a button
+  that does not exist on an English site ("Open Revisar → to review the
+  proposal"). It now says "Click Review to see the proposal", and the
+  "could not process this submission" message says "Click Review to
+  grade it manually". The Spanish messages lose an arrow the button no
+  longer has, and the Catalan ones name the button as it is labelled
+  ("Revisa").
+
+### Documentation
+
+- New [user guide](docs/user-guide.md): installation from a ZIP or git,
+  AI provider setup on Moodle 4.5 and 5.x (including Groq through the
+  OpenAI provider), assignment criteria, grading, review, the class
+  report, and a complete step-by-step example for a test site.
+- `CITATION.cff`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1) and a
+  "Citing AI Grader Pro" section in the README.
+- `CONTRIBUTING.md` explains how to report issues, propose changes and
+  run the tests locally.
+- `TESTPLAN.md` uses the plugin's English strings and the current AI
+  provider settings path.
+- Test counts and supported versions are the same everywhere: 144
+  PHPUnit tests, 18 Behat scenarios, Moodle 4.5 to 5.3.
+- `paper/` holds the draft paper for the Journal of Open Source
+  Education; it is left out of the plugin ZIP.
+
+### CI
+
+- Moodle 5.3 (released) added to the test matrix, with MariaDB 11.4.
+
+## [v1.1.1-beta] — 2026-09-28
+
+### Fixed
+
+- **Criterion names now follow the teacher's criteria.** The grading
+  prompt's example asked for keys like "thesis_clarity" for "Claridad
+  de la tesis", so with criteria written in Spanish (or any language
+  other than English) the AI translated the criterion names: teachers
+  saw "Thesis clarity" in the review page. It also named them
+  differently from one submission to the next ("structure_coherence",
+  "structure_and_coherence"), so the class report split one criterion
+  into several averages. Now the AI keeps the teacher's own words and
+  language ("claridad_de_la_tesis" → "Claridad de la tesis"), and once
+  an assignment has a proposal made with its current criteria, every
+  later prompt asks for exactly the same keys. Proposals made before the
+  criteria were last saved, and failed regrades (which keep an older
+  proposal), do not set the keys.
+- Missing accents in 61 older Spanish strings (panel, review page, error
+  banners, privacy metadata): "configuración", "línea", "Acción", etc.
+  The helper text under the strengths and improvements fields on the
+  review page was among them.
+
+## [v1.1.0-beta] — 2026-09-25
 
 ### Added
 
-- Regression test `tests/backup/duplicate_test.php`: drives a real
-  `duplicate_module()` backup-and-restore cycle for an assign (config must
-  travel to the new instance, source untouched) and for a forum (the plugin
-  must skip quietly — the path that used to fatal).
+- **Class report** — a new page per assignment ("Class report", from
+  the AI Grader Pro panel or the assignment's menu) that summarises how
+  the whole class did:
+  - statistics computed locally, without AI: graded submissions and how
+    many the teacher reviewed, average, median and range on the
+    assignment's own scale, grade distribution, and the average per
+    criterion, weakest first;
+  - an executive summary written by the AI in one call: an overview,
+    the most common gaps with roughly how many submissions show each
+    and how to address them, what the class did well, topics to
+    reinforce in class and next steps for the teacher.
 
-## [v1.0.27-beta] — 2026-06-10
+  The AI receives only each submission's grade, strengths and areas for
+  improvement, numbered and with the student's name replaced (also when
+  a teacher wrote it in the feedback); never the submissions. The
+  teacher's reviewed version counts where there is one. At least 3
+  graded submissions are needed, so the summary is about a class, not
+  about individuals. Reports are stored, so rereading one costs no AI
+  call; they travel in backups with user data and are covered by the
+  privacy provider (the only personal data is the teacher who generated
+  each report).
+
+### Fixed
+
+- If the AI provider cannot be reached at all (network or TLS error,
+  e.g. a proxy or antivirus inspecting HTTPS), Moodle 4.5's OpenAI
+  provider throws a coding error; the class report now shows a readable
+  message instead.
+
+## [v1.0.28-beta] — 2026-09-24
 
 ### Added
 
-- **Separate / visible groups support on the manage screen** — the
-  submissions list now honours the assignment's group mode, matching
-  `mod_assign`'s own grading view. A teacher in separate-groups mode
-  without `moodle/site:accessallgroups` only sees — and can only grade —
-  students who share one of their groups; a standard group selector lets
-  them switch between their groups (or filter, under visible groups).
+- **PowerPoint and OpenDocument** — `.pptx` presentations (slides in
+  presentation order, with speaker notes), `.odt` documents and `.odp`
+  presentations are read. Word, PowerPoint and OpenDocument files inside
+  a `.zip` submission are now read too; before, they were skipped as
+  binary files.
+- **Automatic grading when a student submits** — new per-assignment
+  option "Grade automatically when a student submits" (off by default).
+  Each submission queues the grading task, so the proposal is waiting
+  when the teacher opens the panel; the teacher still reviews and
+  publishes. It runs as the teacher who turned it on (or the site
+  administrator if that teacher can no longer use the plugin there),
+  queues one task per submission however many times the student saves,
+  and never replaces a proposal the teacher reviewed or published. The
+  README described this behaviour before it existed.
+- **Copy criteria from another assignment** — the assignment form lists
+  the assignments with criteria, in this course and in the teacher's
+  other courses where they can configure AI Grader Pro. "Copy" reloads
+  the form with the criteria and feedback language, to review before
+  saving.
+- **Student names kept out of the AI** — new site setting, on by default:
+  the student's name parts, email, username and ID number (all group
+  members for group submissions) are replaced with `[STUDENT]` in the
+  text and file names sent to the provider. Name parts are matched with
+  or without accents, as proper nouns or inside identifiers
+  (`practica_maria_garcia.docx`); lower-case common words that are also
+  surnames are left alone. The review page shows the replaced text, and
+  the prompt tells the AI not to penalise the placeholder.
 
-  Implementation:
-  - **`classes/local/group_helper.php`** + **`classes/local/group_state.php`**
-    — a stateless helper that resolves the active group via
-    `groups_get_activity_group()` and produces a `\core\dml\sql_join`
-    members-filter for the listing queries plus a `can_access_user()`
-    guard for the write paths. Critically, it closes the core edge where a
-    separate-groups teacher with no group membership resolves to group 0
-    ("all groups"): that user is flagged `lockedout` and shown nobody.
-  - **`manage.php`** — renders the group selector, applies the members-join
-    to the status counter, the error banner and the main table, guards the
-    per-row "Grade with AI" action, and hard-stops a locked-out teacher.
-  - **`bulk.php`** — applies the same members-join to the bulk row loader so
-    a tampered POST cannot act on submissions outside the active group.
-  - New strings in all five language packs (en, es, pt_br, ca, fr) and a
-    `tests/group_helper_test.php` unit suite covering the visibility matrix.
+### Changed
+
+- The per-assignment setting travels with backups (`autograde` in the
+  configuration element; older backups restore with it off).
+
+## [v1.0.27-beta] — 2026-09-23
+
+**Upgrade recommended for every site running v1.0.26**: its backup code
+broke the backup and the duplication of *any* activity, not only
+assignments.
+
+### Fixed
+
+- **Backups** — v1.0.26 crashed every activity backup ("Call to a
+  member function get_element() on string"), so course backups, course
+  imports and "Duplicate" on any activity failed on sites with the
+  plugin installed. The backup/restore classes are rewritten and
+  covered by PHPUnit tests that run real backups:
+  - the per-assignment configuration travels with every backup,
+    duplication and import;
+  - when the backup includes user data, the AI proposals, teacher
+    drafts and decisions and the audit log travel too, re-pointed at
+    the restored submissions and users;
+  - backups of other activities are unaffected.
+- **Grades on the assignment's own scale** — the AI proposes on 0-10
+  internally, but the grade is now shown, edited and published on the
+  assignment's scale: "80 / 100" for an assignment out of 100, the
+  scale item for assignments graded with a scale. Before, 8/10 was
+  published as 8/100. Assignments without a grade publish feedback only.
+- **Rubrics and marking guides** — publishing from AI Grader Pro is
+  refused (it would bypass the rubric); the review page links to the
+  assignment grader instead, and bulk approve skips those assignments.
+- **Bulk approve & publish** crashed; fixed. A teacher's saved draft is
+  now what gets published.
+- **Model override removed** — the per-assignment model field had no
+  effect (Moodle's AI Subsystem picks the model). The audit log now
+  records the provider and model that were actually used.
+- **Capability check** — `local/aigrader:configure` is now required to
+  enable AI grading on an assignment; it was declared but not checked.
+  Saving an assignment without our fields no longer resets its
+  AI Grader Pro configuration.
+
+### Added
+
+- **Where AI Grader Pro is available** (Site administration → Plugins →
+  Local plugins → AI Grader Pro): restrict the plugin to some course
+  categories (subcategories included) and/or courses by short name.
+  Empty means every course, as before.
+- CI runs on Moodle 4.5, 5.0, 5.1 and 5.2, plus the development branch.
+
+### Documentation
+
+- SECURITY.md said the audit log stored only a hash of the prompt; it
+  stores the full prompt, as the privacy provider declares. Corrected,
+  together with the description of GDPR deletions.
 
 ## [v1.0.26-beta] — 2026-05-17
 
@@ -605,20 +742,20 @@ parallel semantic-style release name.
 ### Verification
 
 - Logged in as `prof_demo`, opened `review.php?submissionid=4`
-  (Pablo Barredo, `ai_proposed`). Typed `6.50` in the grade,
+  (a pilot submission, `ai_proposed`). Typed `6.50` in the grade,
   `"DRAFT: ediciones del profesor (test save_draft)"` in strengths,
   `"DRAFT TEST"` in justification, clicked "Guardar sin publicar".
 - Redirect lands on `manage.php?cmid=5` with toast `"Guardado sin
   publicar. La nota no está en el cuaderno de calificaciones
-  todavía."` Pablo's row badge changed from "Propuesta IA" to
+  todavía."` The row's badge changed from "Propuesta IA" to
   "Revisada por profesor" (purple).
 - Reopened `review.php?submissionid=4`. Form re-rendered with
   `6.50` in grade, the DRAFT strings in the two textareas, exactly
   what was saved. The AI's original proposal is still in
   `proposed_feedback` but not displayed — `final_*` takes
   precedence in the form pre-fill.
-- Gradebook row for Pablo: unchanged (no entry written).
-- Cleaned up the test draft (DB update reverted Pablo's row to
+- Gradebook row for that student: unchanged (no entry written).
+- Cleaned up the test draft (DB update reverted the row to
   pristine `ai_proposed` state so the demo cohort stays
   representative).
 
@@ -874,10 +1011,10 @@ parallel semantic-style release name.
 ### Verification (live, prof_demo on course 3, cmid=5)
 
 - `?perpage=10` → 2 pages, 10 + 3 rows. Pagination bar shows `1 2 »`.
-- `?perpage=10&page=1` → page 2 shows Rodríguez Pérez, Soto
-  Rodríguez, Suárez Recio (last 3 rows).
+- `?perpage=10&page=1` → page 2 shows the last 3 rows.
 - `?tsort=grade&tdir=4` → grades sorted ascending (7.40 → 8.53).
-- `?filter=problems` → only Suárez Recio (Formato no soportado).
+- `?filter=problems` → only the submission with an unsupported
+  file (Formato no soportado).
 - All previously-working features (counter chips, bulk dropdown,
   per-row Revisar / Calificar con IA, info icon ⓘ, confirm() on
   published re-grade) still render and behave correctly.
@@ -1198,9 +1335,9 @@ parallel semantic-style release name.
 
 ### Measured impact
 
-- Soto Rodríguez (ipynb + 776 KB PDF): grade 8.40 → 8.80 (closer to
-  teacher's 9.0). Tokens 6.7 K → 10.1 K.
-- Suárez Recio (12 MB PDF): still `needs_review` (over the 5 MB
+- A submission with a notebook and a 776 KB PDF: grade 8.40 → 8.80
+  (closer to the teacher's 9.0). Tokens 6.7 K → 10.1 K.
+- A submission with a 12 MB PDF: still `needs_review` (over the 5 MB
   safety cap). Future v1.1.0 can extend to ~50 MB via Ghostscript
   streaming.
 

@@ -41,6 +41,16 @@ $string['setting_rubric_autoimport_desc'] = 'Lorsqu\'un devoir utilise la métho
 $string['setting_default_system_prompt'] = 'Prompt système par défaut';
 $string['setting_default_system_prompt_desc'] = 'Instruction institutionnelle optionnelle ajoutée au system prompt de chaque demande d\'évaluation. Utile pour imposer un ton ou une politique cohérents entre tous les enseignants. Exemple : « Fournis un feedback constructif dans un registre académique, 200 mots maximum. » Laissez vide pour n\'utiliser que le system prompt par défaut du plugin.';
 
+$string['setting_redactnames'] = 'Ne pas envoyer le nom de l\'étudiant à l\'IA';
+$string['setting_redactnames_desc'] = 'Avant d\'envoyer une remise au fournisseur d\'IA, remplace le nom de l\'étudiant, son adresse e-mail, son nom d\'utilisateur et son numéro d\'identification par [STUDENT], y compris dans les noms de fichiers. L\'IA n\'en a pas besoin pour évaluer et ils restent dans Moodle. Les enseignants voient le texte remplacé dans « Remise telle que l\'IA l\'a lue ». Ne désactivez cette option que si vos critères ont besoin du nom de l\'étudiant (par exemple pour vérifier une page de garde).';
+
+$string['setting_availability_heading'] = 'Où AI Grader Pro est disponible';
+$string['setting_availability_heading_desc'] = 'Limitez AI Grader Pro à certaines catégories et/ou certains cours. Laissez les deux réglages vides pour qu\'il soit disponible dans tous les cours. Là où il n\'est pas disponible, les enseignants ne voient pas ses options dans les devoirs et ne peuvent pas l\'utiliser.';
+$string['setting_allowedcategories'] = 'Catégories autorisées';
+$string['setting_allowedcategories_desc'] = 'AI Grader Pro est disponible dans les cours de ces catégories, sous-catégories comprises.';
+$string['setting_allowedcourses'] = 'Cours autorisés';
+$string['setting_allowedcourses_desc'] = 'Noms abrégés de cours précis où AI Grader Pro est disponible, un par ligne. Utile pour un pilote dans quelques cours.';
+
 // Formulaire d\'édition du devoir (mod_assign).
 $string['form_enabled'] = 'Activer l\'évaluation assistée par IA sur ce devoir';
 $string['form_enabled_help'] = 'Lorsqu\'il est coché, les enseignants peuvent lancer AI Grader Pro sur les remises de ce devoir. L\'IA propose une note et un feedback ; l\'enseignant révise et décide. Rien n\'est publié à l\'étudiant tant que l\'enseignant n\'a pas approuvé.';
@@ -58,13 +68,20 @@ Ton : constructif et spécifique, en français.';
 
 $string['form_criteria_imported_notice'] = 'Critères pré-remplis depuis la grille configurée dans « Évaluation > Évaluation avancée ». Vous pouvez les modifier avant d\'activer l\'évaluation par IA.';
 
-$string['form_model_override'] = 'Modèle (optionnel)';
-$string['form_model_override_help'] = 'Si défini, ce devoir utilise ce modèle spécifique au lieu de celui par défaut du fournisseur IA. Utile lorsque vous voulez un modèle plus performant (ou moins cher) pour un devoir précis. Laissez vide pour utiliser le modèle par défaut global.';
 
 $string['form_language_override'] = 'Langue du feedback (optionnel)';
 $string['form_language_override_help'] = 'Si défini, le feedback de l\'IA pour ce devoir sera dans cette langue au lieu de la langue du cours. Laissez sur « Auto » pour utiliser la langue du cours.';
 
 $string['form_lang_auto'] = 'Auto (utiliser la langue du cours)';
+
+$string['form_autograde'] = 'Évaluer automatiquement lorsqu\'un étudiant remet son travail';
+$string['form_autograde_help'] = 'Si cette case est cochée, AI Grader Pro prépare une proposition dès qu\'un étudiant remet son travail (ou l\'enregistre, si le devoir n\'a pas de bouton « Envoyer »), afin qu\'elle vous attende dans le panneau AI Grader Pro. Vous continuez à relire et publier chaque note. Chaque remise utilise un appel à l\'IA ; les remises que vous avez déjà relues ou publiées ne sont pas réévaluées.';
+
+$string['form_copyfrom'] = 'Copier les critères de';
+$string['form_copyfrom_help'] = 'Réutilisez les critères d\'évaluation et la langue du feedback d\'un autre devoir, de ce cours ou d\'un autre cours où vous enseignez. Choisissez-le et cliquez sur « Copier » : le formulaire se recharge avec les critères copiés, que vous pouvez modifier avant d\'enregistrer.';
+$string['form_copyfrom_choose'] = 'Choisissez un devoir…';
+$string['form_copyfrom_button'] = 'Copier';
+$string['form_copyfrom_done'] = 'Critères copiés de « {$a} ». Relisez-les et enregistrez le devoir pour les conserver.';
 
 // Erreurs de validation.
 $string['error_criteria_required'] = 'Les critères d\'évaluation sont obligatoires lorsque l\'évaluation assistée par IA est activée. Décrivez comment l\'IA doit évaluer les remises.';
@@ -109,6 +126,7 @@ $string['status_error']       = 'Erreur';
 $string['status_unsupported'] = 'Format non pris en charge';
 
 $string['errornotenabled']  = 'AI Grader Pro n\'est pas activé sur ce devoir.';
+$string['errornotavailable'] = 'AI Grader Pro n\'est pas disponible dans ce cours. Contactez l\'administrateur du site.';
 $string['errornocriteria']  = 'Aucun critère d\'évaluation n\'est défini pour ce devoir.';
 
 // Page de révision (/local/aigrader/review.php).
@@ -127,7 +145,12 @@ $string['review_seen_by_ai_help']         = 'Voici la version que l\'IA a lue du
 $string['review_seen_by_ai_size']         = '{$a} KB de texte extraits.';
 $string['review_seen_by_ai_warnings']     = 'Avertissements concernant l\'extraction :';
 
-$string['field_finalgrade']         = 'Note finale (0-10)';
+$string['field_finalgrade']         = 'Note finale';
+$string['field_finalgrade_points']  = 'Note finale (sur {$a})';
+$string['field_finalgrade_reference'] = 'Note indicative (0-10, non publiée)';
+$string['review_advanced_grading']  = 'Ce devoir utilise une évaluation avancée ({$a}). AI Grader Pro ne sait pas encore la remplir, il ne peut donc pas publier la note depuis cette page. Utilisez la proposition comme référence et terminez l\'évaluation dans l\'interface d\'évaluation de Moodle. Vous pouvez toujours enregistrer vos modifications ici sans publier.';
+$string['review_open_grader']       = 'Ouvrir l\'interface d\'évaluation de Moodle pour cet étudiant';
+$string['review_grade_none']        = 'Ce devoir est configuré sans note : seul le feedback sera publié à l\'étudiant.';
 $string['field_strengths']          = 'Points forts';
 $string['field_strengths_hint']     = 'Un par ligne. Sera affiché à l\'étudiant comme feedback positif.';
 $string['field_improvements']       = 'À améliorer';
@@ -148,7 +171,8 @@ $string['feedback_justification'] = 'Résumé';
 
 $string['errornoproposal']      = 'Aucune proposition IA disponible pour cette remise.';
 $string['errorparseproposal']   = 'La proposition IA enregistrée n\'a pas pu être lue. Ré-évaluez pour la régénérer.';
-$string['errorgradeoutofrange'] = 'La note doit être comprise entre 0 et 10 (reçu : {$a}).';
+$string['errorgradeoutofrange'] = 'La note doit être comprise entre {$a->min} et {$a->max} (reçu : {$a->value}).';
+$string['erroradvancedgrading'] = 'Ce devoir utilise une évaluation avancée (grille ou guide d\'évaluation) : la note ne peut pas être publiée depuis AI Grader Pro. Évaluez-le dans l\'interface d\'évaluation de Moodle.';
 
 // Strings du Privacy provider.
 $string['privacy:metadata'] = 'AI Grader Pro stocke les propositions d\'évaluation générées par IA, les journaux d\'audit de chaque action et la configuration par devoir. Il envoie également des données personnelles à un fournisseur LLM externe via l\'AI Subsystem de Moodle.';
@@ -285,6 +309,7 @@ $string['bulk_skip_unsupported']       = 'Format non pris en charge (envoyez d\'
 $string['bulk_skip_no_proposal']       = 'Sans proposition IA (utilisez d\'abord Évaluer avec l\'IA)';
 $string['bulk_skip_unknown_state']     = 'État inconnu de la ligne';
 $string['bulk_skip_unknown_action']    = 'Action inconnue';
+$string['bulk_skip_advanced_grading']  = 'Le devoir utilise une grille ou un guide d\'évaluation (évaluez-le dans l\'interface d\'évaluation de Moodle)';
 
 // -----------------------------------------------------------------------.
 // Status counter + filter chips (manage page banner).
@@ -308,10 +333,12 @@ $string['count_perpage_all']          = 'Toutes';
 // -----------------------------------------------------------------------.
 
 $string['extract_skip_marker']            = 'non pris en charge';
-$string['extract_needs_review_preamble']  = 'Tous les fichiers envoyés sont illisibles. Formats pris en charge : .txt, .md, .docx, .ipynb, .pdf (≤5 MB, avec texte extractible), .zip et fichiers de code.';
+$string['extract_needs_review_preamble']  = 'Tous les fichiers envoyés sont illisibles. Formats pris en charge : .txt, .md, .docx, .pptx, .odt, .odp, .ipynb, .pdf (≤5 MB, avec texte extractible), .zip et fichiers de code.';
 $string['extract_skipped_list']           = 'Ignorés : {$a}.';
 
 $string['extract_reason_docx_malformed']     = 'docx (impossible d\'extraire ; le fichier est peut-être endommagé)';
+$string['extract_reason_pptx_malformed']     = 'pptx (impossible d\'extraire ; le fichier est peut-être endommagé ou sans texte)';
+$string['extract_reason_odf_malformed']      = '{$a} (impossible d\'extraire ; le fichier est peut-être endommagé ou sans texte)';
 $string['extract_reason_ipynb_parse']        = 'ipynb (impossible de parser le JSON)';
 $string['extract_reason_pdf_too_large']      = 'pdf trop volumineux ({$a->actual} MB ; maximum {$a->max} MB — voir le README du plugin)';
 $string['extract_reason_pdf_no_text']        = 'pdf sans texte extractible (peut être un scan uniquement-image ou un contenu endommagé)';
@@ -319,6 +346,42 @@ $string['extract_reason_zip_empty']          = 'zip (vide ou ne contient que des
 $string['extract_reason_no_extension']       = 'fichier sans extension';
 $string['extract_reason_unknown_extension']  = 'extension non prise en charge : {$a}';
 $string['extract_truncation_warning']        = '{$a->filename} tronqué à {$a->chars} caractères';
+$string['extract_ipynb_no_outputs']          = '{$a} : le notebook n\'a pas de sorties enregistrées (il n\'a pas été exécuté avant d\'être enregistré, ou ses sorties ont été effacées), donc l\'IA ne peut pas voir si le code fonctionne ni quels résultats il donne.';
 
 // Confirmation inline en réévaluant une ligne déjà publiée.
 $string['confirm_regrade_published'] = 'Cette remise est déjà publiée. Réévaluer avec l\'IA ? La note actuelle dans le carnet de notes ne changera pas, mais l\'état reviendra à « Proposition IA » jusqu\'à ce que vous approuviez à nouveau.';
+
+// Class report (report.php).
+$string['classreport_backtopanel'] = '← Retour à AI Grader Pro';
+$string['classreport_erroraicall'] = 'Le fournisseur d\'IA n\'a pas pu rédiger le rapport : {$a}';
+$string['classreport_errornotenough'] = 'Il faut au moins {$a} remises évaluées avec AI Grader Pro pour rédiger un rapport de classe.';
+$string['classreport_errorsummaryformat'] = 'La réponse de l\'IA n\'a pas pu être lue comme un rapport. Veuillez réessayer.';
+$string['classreport_generate'] = 'Générer le rapport';
+$string['classreport_generate_note'] = 'Utilise un appel à l\'IA. L\'IA ne reçoit que les notes et le feedback, pas les remises.';
+$string['classreport_generate_update'] = 'Mettre à jour le rapport';
+$string['classreport_history_heading'] = 'Rapports précédents';
+$string['classreport_msg_generated'] = 'Rapport de classe généré.';
+$string['privacy:metadata:ai_subsystem:report_feedback'] = 'Note, points forts et points à améliorer de chaque remise évaluée, numérotés, avec le nom des étudiants remplacé si le réglage « Ne pas envoyer le nom de l\'étudiant à l\'IA » d\'AI Grader Pro est activé.';
+$string['privacy:metadata:report'] = 'Rapports de classe : un résumé rédigé par IA de la façon dont la classe a réussi un devoir.';
+$string['privacy:metadata:report:summary'] = 'Le résumé, qui décrit la classe dans son ensemble et non des étudiants en particulier.';
+$string['privacy:metadata:report:timecreated'] = 'Date de génération du rapport.';
+$string['privacy:metadata:report:userid'] = 'L\'enseignant qui a généré le rapport.';
+$string['classreport_menu'] = 'Rapport de classe';
+$string['classreport_title'] = 'Rapport de classe : {$a}';
+$string['classreport_stats_count'] = '{$a->count} remises évaluées avec AI Grader Pro, dont {$a->reviewed} relues par l\'enseignant.';
+$string['classreport_stats_criteria'] = 'Moyenne par critère (du plus faible au plus fort)';
+$string['classreport_stats_distribution'] = 'Répartition des notes';
+$string['classreport_stats_heading'] = 'Statistiques de la classe';
+$string['classreport_stats_mean'] = 'Moyenne';
+$string['classreport_stats_median'] = 'Médiane';
+$string['classreport_stats_none'] = 'Aucune remise n\'a encore été évaluée avec AI Grader Pro.';
+$string['classreport_stats_range'] = 'Minimum – maximum';
+$string['classreport_summary_disclaimer'] = 'Rédigé par IA à partir des notes et du feedback de la classe. Relisez-le avant de le partager.';
+$string['classreport_summary_gap_count'] = 'environ {$a} remises';
+$string['classreport_summary_gaps'] = 'Lacunes les plus fréquentes';
+$string['classreport_summary_generatedinfo'] = 'Généré le {$a->date} par {$a->user} à partir de {$a->submissions} remises évaluées.';
+$string['classreport_summary_heading'] = 'Résumé exécutif';
+$string['classreport_summary_nextsteps'] = 'Prochaines étapes suggérées';
+$string['classreport_summary_none'] = 'Pas encore de résumé. Générez-en un pour voir les lacunes les plus fréquentes de la classe et ce qu\'il faut renforcer.';
+$string['classreport_summary_strengths'] = 'Ce que la classe a bien fait';
+$string['classreport_summary_topics'] = 'Notions à renforcer en classe';

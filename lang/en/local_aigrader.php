@@ -41,6 +41,16 @@ $string['setting_rubric_autoimport_desc'] = 'When an assignment uses Moodle\'s r
 $string['setting_default_system_prompt'] = 'Default system prompt';
 $string['setting_default_system_prompt_desc'] = 'Optional institution-wide instruction prepended to the system prompt of every grading request. Use this to enforce consistent tone or policy across all teachers. Example: "Provide constructive feedback in academic register, maximum 200 words." Leave empty to use only the plugin\'s default system prompt.';
 
+$string['setting_redactnames'] = 'Keep student names out of the AI';
+$string['setting_redactnames_desc'] = 'Before a submission is sent to the AI provider, replace the student\'s name, email address, username and ID number with [STUDENT], also in file names. The AI does not need them to grade, and they stay inside Moodle. Teachers see the replaced text under "Submission as seen by the AI". Turn this off only if your criteria need the student\'s name (for example, to check a cover page).';
+
+$string['setting_availability_heading'] = 'Where AI Grader Pro is available';
+$string['setting_availability_heading_desc'] = 'Restrict AI Grader Pro to some categories and/or courses. Leave both settings empty to make it available in every course. Where it is not available, teachers do not see its settings in assignments and cannot use it.';
+$string['setting_allowedcategories'] = 'Allowed categories';
+$string['setting_allowedcategories_desc'] = 'AI Grader Pro is available in the courses of these categories, including their subcategories.';
+$string['setting_allowedcourses'] = 'Allowed courses';
+$string['setting_allowedcourses_desc'] = 'Short names of individual courses where AI Grader Pro is available, one per line. Useful for a pilot in a few courses.';
+
 // Assignment edit form (mod_assign).
 $string['form_enabled'] = 'Enable AI-assisted grading for this assignment';
 $string['form_enabled_help'] = 'When checked, teachers can trigger AI Grader Pro on this assignment\'s submissions. The AI proposes a grade and feedback; the teacher reviews and decides. Nothing is published to the student until the teacher approves.';
@@ -58,13 +68,20 @@ Tone: constructive and specific, in Spanish.';
 
 $string['form_criteria_imported_notice'] = 'Criteria pre-filled from the rubric configured under "Grade > Advanced grading". You may edit them before enabling AI grading.';
 
-$string['form_model_override'] = 'Model override (optional)';
-$string['form_model_override_help'] = 'If set, this assignment uses this specific model instead of the default configured in the AI provider. Useful when you want a more capable (or cheaper) model for a particular task. Leave empty to use the global default.';
 
 $string['form_language_override'] = 'Feedback language (optional)';
 $string['form_language_override_help'] = 'If set, AI feedback for this assignment will be in this language instead of the course language. Leave on "Auto" to use the course\'s language.';
 
 $string['form_lang_auto'] = 'Auto (use course language)';
+
+$string['form_autograde'] = 'Grade automatically when a student submits';
+$string['form_autograde_help'] = 'When checked, AI Grader Pro prepares a proposal as soon as a student submits (or saves, if the assignment has no "Submit" button), so it is waiting in the AI Grader Pro panel when you open it. You still review and publish every grade. Each submission uses one AI call; submissions you have already reviewed or published are not graded again.';
+
+$string['form_copyfrom'] = 'Copy criteria from';
+$string['form_copyfrom_help'] = 'Reuse the evaluation criteria and feedback language of another assignment, from this course or another course you teach. Choose it and press "Copy": the form reloads with the copied criteria, which you can edit before saving.';
+$string['form_copyfrom_choose'] = 'Choose an assignment…';
+$string['form_copyfrom_button'] = 'Copy';
+$string['form_copyfrom_done'] = 'Criteria copied from "{$a}". Review them and save the assignment to keep them.';
 
 // Form errors.
 $string['error_criteria_required'] = 'Evaluation criteria are required when AI-assisted grading is enabled. Describe how the AI should evaluate the submissions.';
@@ -90,8 +107,8 @@ $string['manage_group_denied']      = 'You cannot grade this student because the
 $string['manage_no_submissions_group'] = 'No submitted assignments yet for the selected group.';
 $string['manage_back_to_assignment'] = '← Back to the assignment';
 $string['msg_enqueued']             = 'AI grading task enqueued. It will run on the next cron tick.';
-$string['msg_graded_now']           = 'AI grading completed. Open Revisar → to review the proposal.';
-$string['msg_needs_manual_review']  = 'AI could not process this submission automatically. Open Revisar → to grade it manually.';
+$string['msg_graded_now']           = 'AI grading completed. Click Review to see the proposal.';
+$string['msg_needs_manual_review']  = 'AI could not process this submission automatically. Click Review to grade it manually.';
 
 $string['th_student']   = 'Student';
 $string['th_submitted'] = 'Submitted';
@@ -111,6 +128,7 @@ $string['status_error']       = 'Error';
 $string['status_unsupported'] = 'Unsupported format';
 
 $string['errornotenabled']  = 'AI Grader Pro is not enabled on this assignment.';
+$string['errornotavailable'] = 'AI Grader Pro is not available in this course. Ask your site administrator.';
 $string['errornocriteria']  = 'No evaluation criteria are set for this assignment.';
 
 // Review page (/local/aigrader/review.php).
@@ -129,7 +147,12 @@ $string['review_seen_by_ai_help']         = 'This is the version of the student\
 $string['review_seen_by_ai_size']         = '{$a} KB of text extracted.';
 $string['review_seen_by_ai_warnings']     = 'Notes about the extraction:';
 
-$string['field_finalgrade']         = 'Final grade (0-10)';
+$string['field_finalgrade']         = 'Final grade';
+$string['field_finalgrade_points']  = 'Final grade (out of {$a})';
+$string['field_finalgrade_reference'] = 'Reference grade (0-10, not published)';
+$string['review_advanced_grading']  = 'This assignment uses advanced grading ({$a}). AI Grader Pro cannot fill it in yet, so it cannot publish the grade from here. Use the proposal below as a reference and complete the grading in Moodle\'s grader. You can still save your edits here without publishing.';
+$string['review_open_grader']       = 'Open Moodle\'s grader for this student';
+$string['review_grade_none']        = 'This assignment is set to "No grade": only the feedback will be published to the student.';
 $string['field_strengths']          = 'Strengths';
 $string['field_strengths_hint']     = 'One per line. These will be shown to the student as positive feedback.';
 $string['field_improvements']       = 'Improvements';
@@ -150,7 +173,8 @@ $string['feedback_justification'] = 'Summary';
 
 $string['errornoproposal']      = 'No AI proposal is available for this submission.';
 $string['errorparseproposal']   = 'The stored AI proposal could not be parsed. Try re-grading.';
-$string['errorgradeoutofrange'] = 'The grade must be between 0 and 10 (received: {$a}).';
+$string['errorgradeoutofrange'] = 'The grade must be between {$a->min} and {$a->max} (received: {$a->value}).';
+$string['erroradvancedgrading'] = 'This assignment uses advanced grading (rubric or marking guide), so the grade cannot be published from AI Grader Pro. Grade it in Moodle\'s grader.';
 
 // Privacy provider strings (replaces the v0.1.0 placeholder).
 $string['privacy:metadata'] = 'AI Grader Pro stores AI-assisted grading proposals, audit logs of every grading action, and per-assignment configuration. Personal data is also sent to an external Large Language Model (LLM) provider via Moodle\'s AI Subsystem.';
@@ -287,6 +311,7 @@ $string['bulk_skip_unsupported']       = 'Unsupported file format (upload a vali
 $string['bulk_skip_no_proposal']       = 'No AI proposal (use Grade with AI first)';
 $string['bulk_skip_unknown_state']     = 'Unknown row state';
 $string['bulk_skip_unknown_action']    = 'Unknown action';
+$string['bulk_skip_advanced_grading']  = 'The assignment uses a rubric or marking guide (grade it in Moodle\'s grader)';
 
 // -----------------------------------------------------------------------.
 // Status counter + filter chips (manage page banner).
@@ -309,10 +334,12 @@ $string['count_perpage_all']          = 'All';
 // -----------------------------------------------------------------------.
 
 $string['extract_skip_marker']            = 'unsupported';
-$string['extract_needs_review_preamble']  = 'All submitted files are unparseable. Supported formats: .txt, .md, .docx, .ipynb, .pdf (≤5 MB, text-based), .zip and code files.';
+$string['extract_needs_review_preamble']  = 'All submitted files are unparseable. Supported formats: .txt, .md, .docx, .pptx, .odt, .odp, .ipynb, .pdf (≤5 MB, text-based), .zip and code files.';
 $string['extract_skipped_list']           = 'Skipped: {$a}.';
 
 $string['extract_reason_docx_malformed']     = 'docx (could not extract — file may be malformed)';
+$string['extract_reason_pptx_malformed']     = 'pptx (could not extract — file may be malformed or have no text)';
+$string['extract_reason_odf_malformed']      = '{$a} (could not extract — file may be malformed or have no text)';
 $string['extract_reason_ipynb_parse']        = 'ipynb (could not parse JSON)';
 $string['extract_reason_pdf_too_large']      = 'pdf too large ({$a->actual} MB; max {$a->max} MB — see plugin README)';
 $string['extract_reason_pdf_no_text']        = 'pdf has no extractable text (image-only scan or corrupt content)';
@@ -320,6 +347,42 @@ $string['extract_reason_zip_empty']          = 'zip (empty or only contained ski
 $string['extract_reason_no_extension']       = 'no extension';
 $string['extract_reason_unknown_extension']  = 'unsupported extension: {$a}';
 $string['extract_truncation_warning']        = '{$a->filename} truncated to {$a->chars} characters';
+$string['extract_ipynb_no_outputs']          = '{$a}: the notebook has no saved outputs (it was not run before saving, or its outputs were cleared), so the AI cannot see whether the code runs or what results it gives.';
 
 // Inline confirmation when re-grading an already-published row.
 $string['confirm_regrade_published'] = 'This submission is already published. Re-grade with AI? The current gradebook value will stay untouched, but the status will revert to "AI proposal" until you approve again.';
+
+// Class report (report.php).
+$string['classreport_backtopanel'] = '← Back to AI Grader Pro';
+$string['classreport_erroraicall'] = 'The AI provider could not write the report: {$a}';
+$string['classreport_errornotenough'] = 'At least {$a} submissions must be graded with AI Grader Pro before a class report can be written.';
+$string['classreport_errorsummaryformat'] = 'The AI answer could not be read as a report. Please try again.';
+$string['classreport_generate'] = 'Generate report';
+$string['classreport_generate_note'] = 'Uses one AI call. The AI receives only the grades and feedback, not the submissions.';
+$string['classreport_generate_update'] = 'Update report';
+$string['classreport_history_heading'] = 'Earlier reports';
+$string['classreport_msg_generated'] = 'Class report generated.';
+$string['privacy:metadata:ai_subsystem:report_feedback'] = 'Grade, strengths and areas for improvement of each graded submission, numbered, with the students\' names replaced when AI Grader Pro\'s "Keep student names out of the AI" setting is on.';
+$string['privacy:metadata:report'] = 'Class reports: an AI-written summary of how a class did on an assignment.';
+$string['privacy:metadata:report:summary'] = 'The summary, which describes the class as a whole, not individual students.';
+$string['privacy:metadata:report:timecreated'] = 'When the report was generated.';
+$string['privacy:metadata:report:userid'] = 'The teacher who generated the report.';
+$string['classreport_menu'] = 'Class report';
+$string['classreport_title'] = 'Class report: {$a}';
+$string['classreport_stats_count'] = '{$a->count} submissions graded with AI Grader Pro, {$a->reviewed} of them reviewed by the teacher.';
+$string['classreport_stats_criteria'] = 'Average per criterion (weakest first)';
+$string['classreport_stats_distribution'] = 'Grade distribution';
+$string['classreport_stats_heading'] = 'Class statistics';
+$string['classreport_stats_mean'] = 'Average';
+$string['classreport_stats_median'] = 'Median';
+$string['classreport_stats_none'] = 'No submission has been graded with AI Grader Pro yet.';
+$string['classreport_stats_range'] = 'Lowest – highest';
+$string['classreport_summary_disclaimer'] = 'Written by AI from the grades and feedback of the class. Review it before sharing it.';
+$string['classreport_summary_gap_count'] = 'about {$a} submissions';
+$string['classreport_summary_gaps'] = 'Most common gaps';
+$string['classreport_summary_generatedinfo'] = 'Generated on {$a->date} by {$a->user} from {$a->submissions} graded submissions.';
+$string['classreport_summary_heading'] = 'Executive summary';
+$string['classreport_summary_nextsteps'] = 'Suggested next steps';
+$string['classreport_summary_none'] = 'No summary yet. Generate one to see the class\'s most common gaps and what to reinforce.';
+$string['classreport_summary_strengths'] = 'What the class did well';
+$string['classreport_summary_topics'] = 'Topics to reinforce in class';

@@ -40,6 +40,16 @@ function local_aigrader_coursemodule_standard_elements($formwrapper, $mform): vo
 }
 
 /**
+ * Fill the criteria copied from another assignment when the teacher pressed "Copy".
+ *
+ * @param moodleform $formwrapper The mod_form being displayed.
+ * @param MoodleQuickForm $mform Quickform reference.
+ */
+function local_aigrader_coursemodule_definition_after_data($formwrapper, $mform): void {
+    assign_form_handler::definition_after_data($formwrapper, $mform);
+}
+
+/**
  * Validate AI Grader Pro fields submitted via the assignment edit form.
  *
  * @param moodleform $formwrapper
@@ -78,8 +88,8 @@ function local_aigrader_extend_settings_navigation(\settings_navigation $setting
         return;
     }
 
-    // Global plugin enable check.
-    if (!get_config('local_aigrader', 'enabled')) {
+    // Site-wide switch and course restriction.
+    if (!\local_aigrader\availability::is_available_in_course(get_course($cm->course))) {
         return;
     }
 
@@ -111,4 +121,13 @@ function local_aigrader_extend_settings_navigation(\settings_navigation $setting
         new \pix_icon('i/scales', '')
     );
     $modulenode->add_node($node);
+
+    $modulenode->add_node(\navigation_node::create(
+        get_string('classreport_menu', 'local_aigrader'),
+        new \moodle_url('/local/aigrader/report.php', ['cmid' => $cm->id]),
+        \navigation_node::TYPE_SETTING,
+        null,
+        'local_aigrader_classreport',
+        new \pix_icon('i/report', '')
+    ));
 }

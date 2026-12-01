@@ -19,15 +19,18 @@ Before starting:
 - Site administrator account.
 - One **editing-teacher** account in a test course.
 - One **student** account enrolled in the same course.
-- An LLM provider configured in *Site administration → AI → Providers*.
+- An LLM provider configured in *Site administration → General → AI →
+  AI providers* (see the [user guide](docs/user-guide.md#3-configure-an-ai-provider)).
   Any provider exposing the `generate_text` action works. The cheapest
   way to run this test plan end-to-end is a free Groq account
   (https://console.groq.com/) plugged into the built-in `aiprovider_openai`
-  using Groq's OpenAI-compatible endpoint, with model
-  `meta-llama/llama-4-scout-17b-16e-instruct` and a 30 K TPM tier.
+  using Groq's OpenAI-compatible endpoint, with a chat model available
+  in your Groq account (for example `openai/gpt-oss-120b`).
+- The screens are described with the plugin's English strings; on a site
+  in another language, the labels are the translated ones.
 - Cron running every minute (`php admin/cli/cron.php` in a loop is fine
   for testing — the plugin also grades synchronously when the teacher
-  clicks "Calificar con IA" so cron is only strictly required if you
+  clicks "Grade with AI" so cron is only strictly required if you
   want to exercise the async path).
 
 Two helper files in the repo are useful but not required:
@@ -90,25 +93,28 @@ Two helper files in the repo are useful but not required:
 3. Scroll down to **AI Grader Pro**.
 4. **Expected**: a collapsible section labelled "AI Grader Pro" is
    present with the following controls visible when expanded:
-   - **Enable AI-assisted grading on this assignment** — checkbox.
+   - **Enable AI-assisted grading for this assignment** — checkbox.
+   - **Copy criteria from** — select with the other assignments that
+     have criteria, and a **Copy** button.
    - **Evaluation criteria** — textarea (initially empty unless an
      advanced rubric has been imported).
-   - **Model (optional)**, **Feedback language (optional)** —
-     optional override selects.
+   - **Feedback language (optional)** — select, "Auto (use course
+     language)" by default.
+   - **Grade automatically when a student submits** — checkbox.
 5. Tick the enable checkbox.
 6. Try to save the assignment **without** writing any criteria.
-7. **Expected**: form validation error — *"Los criterios de
-   evaluación son obligatorios cuando la calificación asistida por
-   IA está habilitada."*
+7. **Expected**: form validation error — *"Evaluation criteria are required when AI-assisted grading is enabled."*
 8. Paste a short criteria text such as:
    ```
-   Evalúa este ensayo (300-500 palabras) sobre el impacto social de
-   la IA según:
-   - Claridad de la tesis (40%): identificable en el primer párrafo.
-   - Calidad de las evidencias (30%): fuentes citadas.
-   - Lenguaje (30%): registro académico.
-   Tono: constructivo, en español.
+   Evaluate this essay (300-500 words) on the social impact of AI:
+   - Clarity of the thesis (40%): identifiable in the first paragraph.
+   - Quality of the evidence (30%): sources are cited.
+   - Language (30%): academic register.
+   Tone: constructive.
    ```
+
+   Criteria can be written in any language; the AI keeps the teacher's
+   wording for the criterion names.
 9. Save the assignment.
 10. **Expected**: assignment saves without errors. A row exists in
     `mdl_local_aigrader_assign` with `enabled = 1` and the
@@ -136,57 +142,54 @@ Two sub-paths exist; either is acceptable for peer review.
 
 1. Log out, log in as the **editing teacher**.
 2. Open "Test essay".
-3. Click the **AI Grader Pro** tab in the assignment's secondary nav.
+3. Open **AI Grader Pro** from the assignment's *More* menu.
 4. **Expected**: the manage page renders with the student listed
-   under status "Sin calificación IA" / "Not yet graded".
-5. Click **Calificar con IA** on the student's row.
+   under status "No AI grading yet".
+5. Click **Grade with AI** on the student's row.
 6. **Expected**: the page hangs for 2-5 seconds (synchronous LLM
-   call), then redirects with a green toast *"Calificación IA
-   completada. Pulsa Revisar para ver la propuesta."*
-7. **Expected**: the status badge has flipped to "Propuesta IA" /
-   "AI proposed" and a numeric grade is shown in the "Nota
-   propuesta" column.
+   call), then redirects with a green toast *"AI grading completed. Click Review
+   to see the proposal."*
+7. **Expected**: the status badge has flipped to "AI proposed" and a
+   numeric grade is shown in the "Proposed grade" column.
 
 ### 6b. Async (cron)
 
-1. Same as 6a but after step 2 click **Calificar con IA** then leave
+1. Same as 6a but after step 2 click **Grade with AI** then leave
    the page.
 2. Wait for the next cron tick.
 3. Reload manage; status is "Procesando..." while in flight,
-   "Propuesta IA" once done.
+   "AI proposed" once done.
 
 ---
 
 ## Scenario 7: Review the AI proposal (HITL gate)
 
-1. Click **Revisar** on the student's row.
+1. Click **Review** on the student's row.
 2. **Expected**: review form opens with:
    - Student's submitted files listed under "Entrega del alumno".
    - A collapsible "Entrega tal y como la vio la IA" disclosure
      showing the exact text the LLM received, with a help paragraph
      and the extracted size in KB.
-   - A "Puntuación por criterio (de la IA, informativa)" list with
+   - A "Criterion scores (from AI, for context)" list with
      per-criterion scores.
-   - Editable form fields: **Nota final**, **Aciertos**,
-     **Mejorables**, **Justificación (visible para el alumno)**, all
+   - Editable form fields: **Final grade**, **Strengths**,
+     **Improvements**, **Justification (visible to the student)**, all
      pre-filled with the AI's proposal.
-   - Three action buttons: **Aprobar y publicar** (green),
-     **Guardar sin publicar** (gray outline), and an **Atrás** link.
+   - Three action buttons: **Approve and publish** (green),
+     **Save without publishing** (gray outline), and an **Back** link.
 3. **Expected**: at the bottom, a small text-muted line reads
-   *"Propuesta hecha el `<datetime>` · por `<model name>`"*.
+   *"Proposed at `<datetime>` by `<model name>`"*.
 
 ---
 
 ## Scenario 8: Save without publishing
 
 1. Edit the grade in the form (e.g. change to 6.5).
-2. Add a line to "Aciertos" or "Mejorables".
-3. Click **Guardar sin publicar**.
-4. **Expected**: redirect to manage with toast *"Guardado sin
-   publicar. La nota no está en el cuaderno de calificaciones
-   todavía."*
-5. **Expected**: the row's status badge changes from "Propuesta IA"
-   (cyan) to "Revisada por profesor" (purple).
+2. Add a line to "Strengths" or "Improvements".
+3. Click **Save without publishing**.
+4. **Expected**: redirect to manage with toast *"Saved without publishing. The grade is not in the gradebook yet."*
+5. **Expected**: the row's status badge changes from "AI proposed"
+   (cyan) to "Teacher reviewed" (purple).
 6. **Expected**: gradebook entry for the student is empty (verify
    via *Course → Grades*).
 7. Re-open the same student's review page.
@@ -199,53 +202,49 @@ Two sub-paths exist; either is acceptable for peer review.
 ## Scenario 9: Approve and publish
 
 1. On the same student's review page, leave the form as is.
-2. Click **Aprobar y publicar**.
-3. **Expected**: redirect to manage with toast *"Nota aprobada y
-   publicada en el libro de calificaciones."*
-4. **Expected**: the row's status badge is now "Publicada" (green
-   solid), the action column shows **Ver ✓** instead of **Revisar**.
+2. Click **Approve and publish**.
+3. **Expected**: redirect to manage with toast *"Grade approved and published to the gradebook."*
+4. **Expected**: the row's status badge is now "Published" (green
+   solid), the action column shows **View ✓** instead of **Review**.
 5. Open *Course → Grades*. The student now has the grade you saved
    (e.g. 6.50).
 6. As the student, open the gradebook. The grade and feedback
-   (Aciertos, Mejorables, Justificación) are visible.
+   (Strengths, Improvements, Justification) are visible.
 
 ---
 
 ## Scenario 10: Re-grade an already-published row
 
-1. Back on the manage page as teacher, click **Calificar con IA** on
+1. Back on the manage page as teacher, click **Grade with AI** on
    the already-published row.
 2. **Expected**: a native browser `confirm()` dialog appears with
-   the message *"Esta entrega ya está publicada. ¿Recalificar con
-   IA?…"*.
+   the message *"This submission is already published. Re-grade with AI?…"*.
 3. Click OK.
 4. **Expected**: the LLM is called again, the row badge flips back
-   to "Propuesta IA". The **gradebook entry stays untouched** —
+   to "AI proposed". The **gradebook entry stays untouched** —
    verify via *Course → Grades* that the value from Scenario 9 is
    still there.
 5. Cancel the dialog instead; verify nothing changes.
 
 ---
 
-## Scenario 11: Bulk action — Publicar nota propuesta
+## Scenario 11: Bulk action — Publish proposed grade
 
 (This step expects at least 2 submissions in `ai_proposed` state.
 Have a second student submit before running it.)
 
 1. On the manage page, tick the row-level checkbox for two
    `ai_proposed` rows.
-2. In the "Con seleccionadas" dropdown, choose **Publicar nota
-   propuesta**.
-3. Click **Aplicar**.
+2. In the "With selected:" dropdown, choose **Publish proposed grade**.
+3. Click **Apply**.
 4. **Expected**: an intermediate confirmation page renders with:
-   - The action label ("Publicar nota propuesta").
+   - The action label ("Publish proposed grade").
    - A warning paragraph stating grades will be written to the
      gradebook.
-   - A count "2 entregas se procesarán."
-   - Two buttons: **Sí, publicar** and **Cancelar**.
-5. Click **Sí, publicar**.
-6. **Expected**: redirect to manage with toast *"2 entregas
-   procesadas"*. Both rows flip to "Publicada" / "Published".
+   - A count "2 submissions will be processed."
+   - Two buttons: **Yes, publish** and **Cancel**.
+5. Click **Yes, publish**.
+6. **Expected**: redirect to manage with toast *"2 submissions processed"*. Both rows flip to "Published".
 
 ---
 
@@ -254,9 +253,9 @@ Have a second student submit before running it.)
 1. Click the counter chip *"X publicadas"* above the table.
 2. **Expected**: table reloads with only `published` rows visible.
    URL gains `?filter=published`. The clicked chip gains a dark
-   border indicating it is active. A small "Mostrar todas" link
+   border indicating it is active. A small "Show all" link
    appears.
-3. Click "Mostrar todas".
+3. Click "Show all".
 4. **Expected**: filter clears, all rows are visible again.
 5. Try the other chips one by one (`ai_proposed`,
    `teacher_reviewed`, `problems`, `none`) and verify each shows
@@ -266,11 +265,10 @@ Have a second student submit before running it.)
 
 ## Scenario 13: Pagination + sorting
 
-1. With at least 10 submissions in the cohort, lower **Mostrar por
-   página** to 10.
+1. With at least 10 submissions in the cohort, lower **Show per page:** to 10.
 2. **Expected**: pagination bar renders (`1 2 »`) above and below
    the table. Only 10 rows shown.
-3. Click the "Nota propuesta" column header.
+3. Click the "Proposed grade" column header.
 4. **Expected**: rows reorder by `proposed_grade`. An arrow icon
    appears next to the header showing sort direction. URL gains
    `?tsort=grade&tdir=...`.
@@ -282,19 +280,18 @@ Have a second student submit before running it.)
 
 1. As a student in a fresh assignment, upload a single large PDF
    (>5 MB) or an image-only PDF. Submit.
-2. As the teacher, open the AI Grader Pro tab on that assignment.
-3. Click **Calificar con IA** on the row.
-4. **Expected**: status flips to "Formato no soportado" (yellow
+2. As the teacher, open AI Grader Pro from that assignment's *More* menu.
+3. Click **Grade with AI** on the row.
+4. **Expected**: status flips to "Unsupported format" (yellow
    warning badge) with a small ⓘ info icon next to it. Hovering the
    icon shows a tooltip with the explanation in the teacher's
    language (e.g. *"Todos los archivos enviados son ilegibles.
    Formatos soportados: …"*).
-5. Click **Revisar** on that row.
+5. Click **Review** on that row.
 6. **Expected**: the review form opens with an amber notice at the
-   top *"La calificación con IA no estuvo disponible para esta
-   entrega…"*, the form fields are blank (no AI proposal to
+   top *"AI grading was not available for this submission…"*, the form fields are blank (no AI proposal to
    pre-fill), and the teacher can still grade manually and publish
-   via the same **Aprobar y publicar** path.
+   via the same **Approve and publish** path.
 
 ---
 
@@ -303,18 +300,18 @@ Have a second student submit before running it.)
 The cleanest way to reproduce this in the peer-review sandbox is
 to temporarily revoke the LLM API key.
 
-1. *Site administration → AI → Providers* → blank the API key,
-   save.
-2. As the teacher, click **Calificar con IA** on any row.
+1. *Site administration → General → AI → AI providers* → blank the
+   API key, save.
+2. As the teacher, click **Grade with AI** on any row.
 3. **Expected**: row flips to "Error" (red danger badge) with the
-   ⓘ icon showing the classified reason ("El proveedor rechazó la
-   API key").
+   ⓘ icon showing the classified reason ("Provider rejected the API
+   key").
 4. **Expected**: an "AI grading failed" banner renders at the top
    of the manage page grouping all errored rows by classification
    kind, with a "Retry now" link per student and a "View raw error"
    `<details>` block.
 5. Restore the API key and click "Retry now" on the affected row.
-6. **Expected**: grading succeeds, row returns to "Propuesta IA".
+6. **Expected**: grading succeeds, row returns to "AI proposed".
 
 ---
 
@@ -363,19 +360,28 @@ to temporarily revoke the LLM API key.
 
 ---
 
-## Scenario 19: Course backup and restore preserve AI Grader Pro config
+## Scenario 19: Course backup and restore preserve AI Grader Pro data
 
-Verifies that the Backup/Restore API hooks (added in v1.0.26) keep
+Verifies that the Backup/Restore API hooks (rewritten in v1.0.27) keep
 the per-assignment evaluation criteria intact when a course is
-duplicated, restored on the same site, or imported on another site.
+duplicated, restored on the same site, or imported on another site,
+and that backups with user data also carry the AI proposals, teacher
+decisions and audit log.
+
+### Backups of other activities (regression, v1.0.26)
+
+0. In a course with a forum (or any activity that is not an
+   assignment), use *Duplicate* on that activity, then back up the
+   whole course. **Expected**: both complete without errors. v1.0.26
+   failed here with "Call to a member function get_element() on
+   string".
 
 ### Same-site backup → restore
 
 1. Open a course with at least one assignment that has AI Grader
    Pro **enabled** and a non-trivial **Evaluation criteria** value
    (write something distinctive: "TEST-MARKER-2026 — evaluate
-   thesis clarity"), plus an optional **Model override**
-   (e.g. `gpt-4o-mini`) and **Feedback language** (`es`).
+   thesis clarity"), plus an optional **Feedback language** (`es`).
 2. *Course administration → Course reuse → Backup*. Tick
    "Include user data" if you want to test the full path; untick
    it for the minimal config-only path.
@@ -387,11 +393,16 @@ duplicated, restored on the same site, or imported on another site.
    - AI Grader Pro fieldset is **enabled**.
    - Evaluation criteria contains `TEST-MARKER-2026 — evaluate
      thesis clarity`.
-   - Model override and Feedback language carry the original
-     values.
+   - Feedback language carries the original value.
 6. Open the new course's AI Grader Pro manage page. **Expected**:
    loads without "AI Grader Pro is not enabled on this
    assignment" error.
+6b. If the backup included user data: **Expected**: the manage page
+   lists the same proposals with the same statuses and grades, the
+   review page shows the teacher's saved drafts, and
+   `mdl_local_aigrader_log` has the audit entries pointing at the
+   restored submissions. Without user data, the list is empty
+   (only the configuration travels).
 
 ### Course duplication (Course reuse → Import)
 
@@ -424,20 +435,98 @@ duplicated, restored on the same site, or imported on another site.
     The assignment is restored without the AI Grader Pro fields,
     as expected.
 
-### Out of scope for v1.0.26
+### Notes
 
-- The student-data tables (`local_aigrader_submission` and
-  `local_aigrader_log`) are NOT backed up in this revision. After
-  restoring, prior grading history is absent — re-running "Grade
-  with AI" on the restored submissions re-creates it. Backup of
-  these tables is planned for v1.0.27.
+- Proposals and audit entries are only restored when their student
+  and submission are restored too (user data included, student
+  enrolled). A teacher missing on the destination site is recorded
+  as user 0 in the audit log, as the privacy provider does.
+- Timestamps of proposals, publications and audit entries are kept
+  as they were; they are not shifted with the course start date.
+- Automated coverage: `tests/backup_restore_test.php`.
+
+---
+
+## Scenario 20: PowerPoint, OpenDocument and office files inside a ZIP
+
+1. As a student, submit a `.pptx` with speaker notes on some slides.
+   Reorder a slide in PowerPoint before saving, so file order and slide
+   order differ.
+2. Grade it with AI and open **Submission as seen by the AI**.
+   **Expected**: one `--- Slide N ---` block per slide in the order
+   shown in PowerPoint, with `Speaker notes:` under the slides that
+   have them; no slide numbers or dates in the text.
+3. Repeat with an `.odt` written in LibreOffice (with a tracked change
+   and a comment) and an `.odp`. **Expected**: body text only (no deleted
+   text, no comments), slides split for the `.odp`.
+4. Submit a `.zip` with `report.docx`, `slides.pptx` and a `.py` file.
+   **Expected**: all three appear, each under its own `--- name (type) ---`
+   header.
+
+## Scenario 21: Automatic grading when a student submits
+
+1. Edit an assignment, enable AI Grader Pro, tick **Grade automatically
+   when a student submits**, save.
+2. As a student, submit (press "Submit assignment" if the assignment has
+   that button). **Expected**: the AI Grader Pro page shows the
+   submission as **Pending**; after the next cron run it shows the AI
+   proposal.
+3. Review and save the proposal (or publish it). Have the student
+   resubmit (reopen the submission if needed). **Expected**: the reviewed
+   proposal is not replaced; the teacher can re-grade by hand.
+4. Untick the option. **Expected**: new submissions are not graded until
+   the teacher clicks **Grade with AI**.
+
+## Scenario 22: Copy criteria from another assignment
+
+1. Edit an assignment without AI Grader Pro, tick **Enable…**, choose an
+   assignment in **Copy criteria from** and press **Copy**.
+   **Expected**: the form reloads with that assignment's criteria and
+   feedback language and a green "Criteria copied from…" notice; nothing
+   is saved yet.
+2. Save. **Expected**: the criteria are stored for this assignment.
+3. As a non-editing teacher of another course, check that assignments
+   of that course are not listed.
+
+## Scenario 23: Student names kept out of the AI
+
+1. As a student named e.g. "María José García", submit a document whose
+   cover page says "María José García", "MARIA GARCIA" and the student's
+   email, named `practica_maria_garcia.docx`, and mentioning the colour
+   "rosa" or "blanco" in lower case.
+2. Grade with AI and open **Submission as seen by the AI**.
+   **Expected**: `[STUDENT]` instead of the name, the email and in the
+   file name; the lower-case common words are unchanged. The audit log
+   (`mdl_local_aigrader_log.prompt_text`) contains the same replaced text.
+3. Untick **Keep student names out of the AI** in the site settings and
+   repeat. **Expected**: the name is sent as written.
+
+## Scenario 24: Class report
+
+1. On an assignment with 1-2 graded submissions, click **Class report**
+   on the AI Grader Pro page. **Expected**: statistics are shown and a
+   notice says at least 3 graded submissions are needed; no
+   **Generate report** button.
+2. With 3 or more graded submissions (some reviewed), **Expected**:
+   counts, average, median and range on the assignment's scale (e.g.
+   "73.3 / 100"), grade bands and per-criterion averages, weakest first.
+3. Click **Generate report**. **Expected**: after a few seconds, an
+   overview, most common gaps with an approximate count and advice,
+   what the class did well, topics to reinforce and next steps, in the
+   assignment's feedback language, with no student named.
+4. Generate again. **Expected**: the new report is shown and the earlier
+   one is listed under **Earlier reports** and can be opened.
+5. Break the provider (wrong API key, or no network). **Expected**: a
+   readable "The AI provider could not write the report: …" message,
+   nothing stored.
 
 ---
 
 ## What is intentionally **not** in this plan
 
-- **Behat coverage**: the plugin ships with PHPUnit tests
-  (`tests/`); a Behat scenario file is on the roadmap for v1.1.
+- **Automated coverage**: the flows above that can run without a
+  real LLM are also covered by PHPUnit (`tests/`) and Behat
+  (`tests/behat/`); this plan is for manual checks on a real site.
 - **Performance / load**: the manage page uses `\table_sql` with
   server-side pagination, so the cohort size has no effect on the
   page render. We have not yet stress-tested 10 K-row cohorts
