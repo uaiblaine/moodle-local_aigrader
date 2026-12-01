@@ -41,6 +41,16 @@ $string['setting_rubric_autoimport_desc'] = 'Quan una tasca utilitza el mètode 
 $string['setting_default_system_prompt'] = 'Prompt de sistema per defecte';
 $string['setting_default_system_prompt_desc'] = 'Instrucció institucional opcional que s\'afegeix al system prompt de cada sol·licitud de qualificació. Útil per imposar un to o política consistents entre tots els professors. Exemple: "Aporta feedback constructiu en registre acadèmic, màxim 200 paraules." Deixa-ho buit per usar només el system prompt per defecte del connector.';
 
+$string['setting_redactnames'] = 'No enviar el nom de l\'alumne a la IA';
+$string['setting_redactnames_desc'] = 'Abans d\'enviar un lliurament al proveïdor d\'IA, substitueix el nom de l\'alumne, el correu, el nom d\'usuari i el número d\'identificació per [STUDENT], també en els noms de fitxer. La IA no els necessita per qualificar i no surten de Moodle. El professorat veu el text substituït a "Lliurament tal com el va veure la IA". Desactiva-ho només si els teus criteris necessiten el nom de l\'alumne (per exemple, per revisar una portada).';
+
+$string['setting_availability_heading'] = 'On està disponible AI Grader Pro';
+$string['setting_availability_heading_desc'] = 'Limita AI Grader Pro a algunes categories i/o cursos. Deixa tots dos ajustos buits perquè estigui disponible a tots els cursos. On no estigui disponible, el professorat no en veurà les opcions a les tasques ni el podrà fer servir.';
+$string['setting_allowedcategories'] = 'Categories permeses';
+$string['setting_allowedcategories_desc'] = 'AI Grader Pro està disponible als cursos d\'aquestes categories, incloses les seves subcategories.';
+$string['setting_allowedcourses'] = 'Cursos permesos';
+$string['setting_allowedcourses_desc'] = 'Noms curts de cursos concrets on AI Grader Pro està disponible, un per línia. Útil per a una prova pilot en pocs cursos.';
+
 // Formulari d\'edició de la tasca (mod_assign).
 $string['form_enabled'] = 'Habilita la qualificació assistida per IA en aquesta tasca';
 $string['form_enabled_help'] = 'Quan està marcat, els professors poden executar AI Grader Pro sobre els lliuraments d\'aquesta tasca. La IA proposa nota i feedback; el professor revisa i decideix. No es publica res a l\'alumne fins que el professor aprova.';
@@ -58,13 +68,20 @@ To: constructiu i específic, en català.';
 
 $string['form_criteria_imported_notice'] = 'Criteris pre-omplerts des de la rúbrica configurada a "Qualificació > Qualificació avançada". Pots editar-los abans d\'habilitar la qualificació IA.';
 
-$string['form_model_override'] = 'Model (opcional)';
-$string['form_model_override_help'] = 'Si el defineixes, aquesta tasca usa aquest model específic en lloc del per defecte del proveïdor IA. Útil quan vols un model més capaç (o més barat) per a una tasca concreta. Deixa-ho buit per usar el per defecte global.';
 
 $string['form_language_override'] = 'Idioma del feedback (opcional)';
 $string['form_language_override_help'] = 'Si el defineixes, el feedback de la IA per a aquesta tasca anirà en aquest idioma en lloc de l\'idioma del curs. Deixa-ho a "Auto" per usar l\'idioma del curs.';
 
 $string['form_lang_auto'] = 'Auto (usa l\'idioma del curs)';
+
+$string['form_autograde'] = 'Qualifica automàticament quan un alumne lliuri';
+$string['form_autograde_help'] = 'Si està marcat, AI Grader Pro prepara una proposta tan bon punt un alumne lliura (o desa, si la tasca no té el botó "Envia"), de manera que ja és al tauler d\'AI Grader Pro quan l\'obres. Tu continues revisant i publicant cada nota. Cada lliurament fa servir una crida a la IA; els lliuraments que ja has revisat o publicat no es tornen a qualificar.';
+
+$string['form_copyfrom'] = 'Copia els criteris de';
+$string['form_copyfrom_help'] = 'Reutilitza els criteris d\'avaluació i l\'idioma del feedback d\'una altra tasca, d\'aquest curs o d\'un altre curs on imparteixis. Tria-la i prem "Copia": el formulari es recarrega amb els criteris copiats, que pots editar abans de desar.';
+$string['form_copyfrom_choose'] = 'Tria una tasca…';
+$string['form_copyfrom_button'] = 'Copia';
+$string['form_copyfrom_done'] = 'Criteris copiats de "{$a}". Revisa\'ls i desa la tasca per conservar-los.';
 
 // Errors de validació.
 $string['error_criteria_required'] = 'Els criteris d\'avaluació són obligatoris quan la qualificació assistida per IA està habilitada. Descriu com ha d\'avaluar la IA els lliuraments.';
@@ -88,8 +105,8 @@ $string['manage_group_denied']      = 'No podeu qualificar aquest estudiant perq
 $string['manage_no_submissions_group'] = 'Encara no hi ha lliuraments per al grup seleccionat.';
 $string['manage_back_to_assignment'] = '← Torna a la tasca';
 $string['msg_enqueued']             = 'Tasca de qualificació IA encolada. S\'executarà al pròxim cron.';
-$string['msg_graded_now']           = 'Qualificació IA completada. Prem Revisar per veure la proposta.';
-$string['msg_needs_manual_review']  = 'La IA no ha pogut processar aquest lliurament automàticament. Prem Revisar per qualificar manualment.';
+$string['msg_graded_now']           = 'Qualificació IA completada. Prem Revisa per veure la proposta.';
+$string['msg_needs_manual_review']  = 'La IA no ha pogut processar aquest lliurament automàticament. Prem Revisa per qualificar manualment.';
 
 $string['th_student']   = 'Alumne';
 $string['th_submitted'] = 'Lliurat';
@@ -109,6 +126,7 @@ $string['status_error']       = 'Error';
 $string['status_unsupported'] = 'Format no suportat';
 
 $string['errornotenabled']  = 'AI Grader Pro no està habilitat en aquesta tasca.';
+$string['errornotavailable'] = 'AI Grader Pro no està disponible en aquest curs. Consulta-ho amb l\'administració del lloc.';
 $string['errornocriteria']  = 'No hi ha criteris d\'avaluació definits per a aquesta tasca.';
 
 // Pàgina de revisió (/local/aigrader/review.php).
@@ -127,7 +145,12 @@ $string['review_seen_by_ai_help']         = 'Aquesta és la versió que la IA va
 $string['review_seen_by_ai_size']         = '{$a} KB de text extrets.';
 $string['review_seen_by_ai_warnings']     = 'Avisos sobre l\'extracció:';
 
-$string['field_finalgrade']         = 'Nota final (0-10)';
+$string['field_finalgrade']         = 'Nota final';
+$string['field_finalgrade_points']  = 'Nota final (sobre {$a})';
+$string['field_finalgrade_reference'] = 'Nota orientativa (0-10, no es publica)';
+$string['review_advanced_grading']  = 'Aquesta tasca fa servir qualificació avançada ({$a}). L\'AI Grader Pro encara no la pot omplir, així que no pot publicar la nota des d\'aquí. Fes servir la proposta com a referència i completa la qualificació al qualificador de Moodle. Pots desar els canvis aquí sense publicar.';
+$string['review_open_grader']       = 'Obre el qualificador de Moodle per a aquest alumne';
+$string['review_grade_none']        = 'Aquesta tasca està configurada sense qualificació: només es publicarà el feedback a l\'alumne.';
 $string['field_strengths']          = 'Punts forts';
 $string['field_strengths_hint']     = 'Un per línia. Es mostrarà a l\'alumne com a feedback positiu.';
 $string['field_improvements']       = 'A millorar';
@@ -148,7 +171,8 @@ $string['feedback_justification'] = 'Resum';
 
 $string['errornoproposal']      = 'No hi ha proposta IA disponible per a aquest lliurament.';
 $string['errorparseproposal']   = 'La proposta IA desada no s\'ha pogut llegir. Torna a qualificar per regenerar-la.';
-$string['errorgradeoutofrange'] = 'La nota ha d\'estar entre 0 i 10 (rebut: {$a}).';
+$string['errorgradeoutofrange'] = 'La nota ha d\'estar entre {$a->min} i {$a->max} (rebut: {$a->value}).';
+$string['erroradvancedgrading'] = 'Aquesta tasca fa servir qualificació avançada (rúbrica o guia d\'avaluació), així que la nota no es pot publicar des de l\'AI Grader Pro. Qualifica-la al qualificador de Moodle.';
 
 // Strings del Privacy provider.
 $string['privacy:metadata'] = 'AI Grader Pro emmagatzema propostes de qualificació generades per IA, registres d\'auditoria de cada acció i configuració per tasca. També envia dades personals a un proveïdor LLM extern via l\'AI Subsystem de Moodle.';
@@ -285,6 +309,7 @@ $string['bulk_skip_unsupported']       = 'Format no suportat (puja un fitxer và
 $string['bulk_skip_no_proposal']       = 'Sense proposta IA (usa Qualifica amb IA primer)';
 $string['bulk_skip_unknown_state']     = 'Estat desconegut a la fila';
 $string['bulk_skip_unknown_action']    = 'Acció desconeguda';
+$string['bulk_skip_advanced_grading']  = 'La tasca fa servir rúbrica o guia d\'avaluació (qualifica-la al qualificador de Moodle)';
 
 // -----------------------------------------------------------------------.
 // Status counter + filter chips (manage page banner).
@@ -308,10 +333,12 @@ $string['count_perpage_all']          = 'Totes';
 // -----------------------------------------------------------------------.
 
 $string['extract_skip_marker']            = 'no suportat';
-$string['extract_needs_review_preamble']  = 'Tots els fitxers enviats són il·legibles. Formats suportats: .txt, .md, .docx, .ipynb, .pdf (≤5 MB, amb text extraïble), .zip i fitxers de codi.';
+$string['extract_needs_review_preamble']  = 'Tots els fitxers enviats són il·legibles. Formats suportats: .txt, .md, .docx, .pptx, .odt, .odp, .ipynb, .pdf (≤5 MB, amb text extraïble), .zip i fitxers de codi.';
 $string['extract_skipped_list']           = 'Saltats: {$a}.';
 
 $string['extract_reason_docx_malformed']     = 'docx (no s\'ha pogut extreure; el fitxer podria estar malmès)';
+$string['extract_reason_pptx_malformed']     = 'pptx (no s\'ha pogut extreure; el fitxer podria estar malmès o no tenir text)';
+$string['extract_reason_odf_malformed']      = '{$a} (no s\'ha pogut extreure; el fitxer podria estar malmès o no tenir text)';
 $string['extract_reason_ipynb_parse']        = 'ipynb (no s\'ha pogut parsejar el JSON)';
 $string['extract_reason_pdf_too_large']      = 'pdf massa gran ({$a->actual} MB; màxim {$a->max} MB — vegeu el README del connector)';
 $string['extract_reason_pdf_no_text']        = 'pdf sense text extraïble (pot ser un escaneig només-imatge o contingut malmès)';
@@ -319,6 +346,42 @@ $string['extract_reason_zip_empty']          = 'zip (buit o només conté fitxer
 $string['extract_reason_no_extension']       = 'fitxer sense extensió';
 $string['extract_reason_unknown_extension']  = 'extensió no suportada: {$a}';
 $string['extract_truncation_warning']        = '{$a->filename} truncat a {$a->chars} caràcters';
+$string['extract_ipynb_no_outputs']          = '{$a}: el notebook no té sortides desades (no es va executar abans de desar-lo o se\'n van esborrar les sortides), així que la IA no pot veure si el codi funciona ni quins resultats dona.';
 
 // Confirmació inline en tornar a qualificar una fila ja publicada.
 $string['confirm_regrade_published'] = 'Aquest lliurament ja està publicat. Tornar a qualificar amb IA? La nota actual al quadern de qualificacions no canviarà, però l\'estat tornarà a «Proposta IA» fins que tornis a aprovar.';
+
+// Class report (report.php).
+$string['classreport_backtopanel'] = '← Torna a AI Grader Pro';
+$string['classreport_erroraicall'] = 'El proveïdor d\'IA no ha pogut redactar l\'informe: {$a}';
+$string['classreport_errornotenough'] = 'Calen almenys {$a} lliuraments qualificats amb AI Grader Pro per redactar un informe de classe.';
+$string['classreport_errorsummaryformat'] = 'No s\'ha pogut llegir la resposta de la IA com un informe. Torna-ho a provar.';
+$string['classreport_generate'] = 'Genera l\'informe';
+$string['classreport_generate_note'] = 'Fa servir una crida a la IA. La IA rep només les notes i el feedback, no els lliuraments.';
+$string['classreport_generate_update'] = 'Actualitza l\'informe';
+$string['classreport_history_heading'] = 'Informes anteriors';
+$string['classreport_msg_generated'] = 'S\'ha generat l\'informe de classe.';
+$string['privacy:metadata:ai_subsystem:report_feedback'] = 'Nota, encerts i aspectes a millorar de cada lliurament qualificat, numerats, amb el nom dels alumnes substituït si està activat el paràmetre "No enviar el nom de l\'alumne a la IA" d\'AI Grader Pro.';
+$string['privacy:metadata:report'] = 'Informes de classe: un resum redactat per IA de com li ha anat a la classe en una tasca.';
+$string['privacy:metadata:report:summary'] = 'El resum, que descriu la classe en conjunt, no alumnes concrets.';
+$string['privacy:metadata:report:timecreated'] = 'Quan es va generar l\'informe.';
+$string['privacy:metadata:report:userid'] = 'El professor que va generar l\'informe.';
+$string['classreport_menu'] = 'Informe de classe';
+$string['classreport_title'] = 'Informe de classe: {$a}';
+$string['classreport_stats_count'] = '{$a->count} lliuraments qualificats amb AI Grader Pro, {$a->reviewed} d\'ells revisats pel professor.';
+$string['classreport_stats_criteria'] = 'Mitjana per criteri (del més feble al més fort)';
+$string['classreport_stats_distribution'] = 'Distribució de notes';
+$string['classreport_stats_heading'] = 'Estadístiques de la classe';
+$string['classreport_stats_mean'] = 'Mitjana';
+$string['classreport_stats_median'] = 'Mediana';
+$string['classreport_stats_none'] = 'Encara no hi ha lliuraments qualificats amb AI Grader Pro.';
+$string['classreport_stats_range'] = 'Mínima – màxima';
+$string['classreport_summary_disclaimer'] = 'Redactat per IA a partir de les notes i el feedback de la classe. Revisa\'l abans de compartir-lo.';
+$string['classreport_summary_gap_count'] = 'uns {$a} lliuraments';
+$string['classreport_summary_gaps'] = 'Mancances més freqüents';
+$string['classreport_summary_generatedinfo'] = 'Generat el {$a->date} per {$a->user} a partir de {$a->submissions} lliuraments qualificats.';
+$string['classreport_summary_heading'] = 'Resum executiu';
+$string['classreport_summary_nextsteps'] = 'Propers passos suggerits';
+$string['classreport_summary_none'] = 'Encara no hi ha resum. Genera\'n un per veure les mancances més freqüents de la classe i què cal reforçar.';
+$string['classreport_summary_strengths'] = 'El que la classe ha fet bé';
+$string['classreport_summary_topics'] = 'Temes a reforçar a classe';

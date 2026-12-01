@@ -41,6 +41,16 @@ $string['setting_rubric_autoimport_desc'] = 'Quando uma tarefa usa o método de 
 $string['setting_default_system_prompt'] = 'Prompt de sistema padrão';
 $string['setting_default_system_prompt_desc'] = 'Instrução institucional opcional que é adicionada ao system prompt de cada solicitação de avaliação. Útil para impor tom ou política consistentes entre todos os professores. Exemplo: "Forneça feedback construtivo em registro acadêmico, máximo 200 palavras." Deixe em branco para usar apenas o system prompt padrão do plugin.';
 
+$string['setting_redactnames'] = 'Não enviar o nome do aluno para a IA';
+$string['setting_redactnames_desc'] = 'Antes de enviar um envio ao provedor de IA, substitui o nome do aluno, o e-mail, o nome de usuário e o número de identificação por [STUDENT], inclusive nos nomes de arquivo. A IA não precisa deles para avaliar e eles não saem do Moodle. Os professores veem o texto substituído em "Envio como a IA o viu". Desative apenas se os seus critérios precisarem do nome do aluno (por exemplo, para conferir uma capa).';
+
+$string['setting_availability_heading'] = 'Onde o AI Grader Pro está disponível';
+$string['setting_availability_heading_desc'] = 'Restrinja o AI Grader Pro a algumas categorias e/ou cursos. Deixe as duas configurações vazias para que ele fique disponível em todos os cursos. Onde não estiver disponível, os professores não verão suas opções nas tarefas nem poderão usá-lo.';
+$string['setting_allowedcategories'] = 'Categorias permitidas';
+$string['setting_allowedcategories_desc'] = 'O AI Grader Pro fica disponível nos cursos destas categorias, incluindo suas subcategorias.';
+$string['setting_allowedcourses'] = 'Cursos permitidos';
+$string['setting_allowedcourses_desc'] = 'Nomes breves de cursos específicos onde o AI Grader Pro está disponível, um por linha. Útil para um piloto em poucos cursos.';
+
 // Formulário de edição da tarefa (mod_assign).
 $string['form_enabled'] = 'Habilitar avaliação assistida por IA nesta tarefa';
 $string['form_enabled_help'] = 'Quando marcado, os professores podem executar o AI Grader Pro sobre os envios desta tarefa. A IA propõe nota e feedback; o professor revisa e decide. Nada é publicado ao aluno até que o professor aprove.';
@@ -58,13 +68,20 @@ Tom: construtivo e específico, em português.';
 
 $string['form_criteria_imported_notice'] = 'Critérios pré-preenchidos a partir da rubrica configurada em "Avaliação > Avaliação avançada". Você pode editá-los antes de habilitar a avaliação por IA.';
 
-$string['form_model_override'] = 'Modelo (opcional)';
-$string['form_model_override_help'] = 'Se definido, esta tarefa usa este modelo específico em vez do padrão do provedor de IA. Útil quando você quer um modelo mais capaz (ou mais barato) para uma tarefa específica. Deixe em branco para usar o padrão global.';
 
 $string['form_language_override'] = 'Idioma do feedback (opcional)';
 $string['form_language_override_help'] = 'Se definido, o feedback da IA para esta tarefa será neste idioma em vez do idioma do curso. Deixe em "Auto" para usar o idioma do curso.';
 
 $string['form_lang_auto'] = 'Auto (usar idioma do curso)';
+
+$string['form_autograde'] = 'Avaliar automaticamente quando um aluno enviar';
+$string['form_autograde_help'] = 'Se marcado, o AI Grader Pro prepara uma proposta assim que um aluno envia (ou salva, se a tarefa não tiver o botão "Enviar"), para que ela já esteja no painel do AI Grader Pro quando você o abrir. Você continua revisando e publicando cada nota. Cada envio usa uma chamada à IA; envios que você já revisou ou publicou não são avaliados novamente.';
+
+$string['form_copyfrom'] = 'Copiar critérios de';
+$string['form_copyfrom_help'] = 'Reutilize os critérios de avaliação e o idioma do feedback de outra tarefa, deste curso ou de outro curso em que você leciona. Escolha-a e clique em "Copiar": o formulário é recarregado com os critérios copiados, que você pode editar antes de salvar.';
+$string['form_copyfrom_choose'] = 'Escolha uma tarefa…';
+$string['form_copyfrom_button'] = 'Copiar';
+$string['form_copyfrom_done'] = 'Critérios copiados de "{$a}". Revise-os e salve a tarefa para mantê-los.';
 
 // Erros de validação.
 $string['error_criteria_required'] = 'Os critérios de avaliação são obrigatórios quando a avaliação assistida por IA está habilitada. Descreva como a IA deve avaliar os envios.';
@@ -109,6 +126,7 @@ $string['status_error']       = 'Erro';
 $string['status_unsupported'] = 'Formato não suportado';
 
 $string['errornotenabled']  = 'AI Grader Pro não está habilitado nesta tarefa.';
+$string['errornotavailable'] = 'O AI Grader Pro não está disponível neste curso. Consulte o administrador do site.';
 $string['errornocriteria']  = 'Não há critérios de avaliação definidos para esta tarefa.';
 
 // Página de revisão (/local/aigrader/review.php).
@@ -127,7 +145,12 @@ $string['review_seen_by_ai_help']         = 'Esta é a versão que a IA leu do a
 $string['review_seen_by_ai_size']         = '{$a} KB de texto extraídos.';
 $string['review_seen_by_ai_warnings']     = 'Avisos sobre a extração:';
 
-$string['field_finalgrade']         = 'Nota final (0-10)';
+$string['field_finalgrade']         = 'Nota final';
+$string['field_finalgrade_points']  = 'Nota final (máximo {$a})';
+$string['field_finalgrade_reference'] = 'Nota de referência (0-10, não publicada)';
+$string['review_advanced_grading']  = 'Esta tarefa usa avaliação avançada ({$a}). O AI Grader Pro ainda não consegue preenchê-la, então não pode publicar a nota daqui. Use a proposta como referência e conclua a avaliação no avaliador do Moodle. Você ainda pode salvar suas alterações aqui sem publicar.';
+$string['review_open_grader']       = 'Abrir o avaliador do Moodle para este aluno';
+$string['review_grade_none']        = 'Esta tarefa está configurada sem nota: apenas o feedback será publicado para o aluno.';
 $string['field_strengths']          = 'Pontos fortes';
 $string['field_strengths_hint']     = 'Um por linha. Será mostrado ao aluno como feedback positivo.';
 $string['field_improvements']       = 'A melhorar';
@@ -148,7 +171,8 @@ $string['feedback_justification'] = 'Resumo';
 
 $string['errornoproposal']      = 'Não há proposta IA disponível para este envio.';
 $string['errorparseproposal']   = 'A proposta IA armazenada não pôde ser lida. Reavalie para regenerá-la.';
-$string['errorgradeoutofrange'] = 'A nota deve estar entre 0 e 10 (recebido: {$a}).';
+$string['errorgradeoutofrange'] = 'A nota deve estar entre {$a->min} e {$a->max} (recebido: {$a->value}).';
+$string['erroradvancedgrading'] = 'Esta tarefa usa avaliação avançada (rubrica ou guia de avaliação), então a nota não pode ser publicada pelo AI Grader Pro. Avalie-a no avaliador do Moodle.';
 
 // Strings do Privacy provider.
 $string['privacy:metadata'] = 'AI Grader Pro armazena propostas de avaliação geradas por IA, registros de auditoria de cada ação e configuração por tarefa. Também envia dados pessoais a um provedor LLM externo via o AI Subsystem do Moodle.';
@@ -285,6 +309,7 @@ $string['bulk_skip_unsupported']       = 'Formato não suportado (envie um arqui
 $string['bulk_skip_no_proposal']       = 'Sem proposta IA (use Avaliar com IA primeiro)';
 $string['bulk_skip_unknown_state']     = 'Estado desconhecido na linha';
 $string['bulk_skip_unknown_action']    = 'Ação desconhecida';
+$string['bulk_skip_advanced_grading']  = 'A tarefa usa rubrica ou guia de avaliação (avalie no avaliador do Moodle)';
 
 // -----------------------------------------------------------------------.
 // Status counter + filter chips (manage page banner).
@@ -308,10 +333,12 @@ $string['count_perpage_all']          = 'Todas';
 // -----------------------------------------------------------------------.
 
 $string['extract_skip_marker']            = 'não suportado';
-$string['extract_needs_review_preamble']  = 'Todos os arquivos enviados são ilegíveis. Formatos suportados: .txt, .md, .docx, .ipynb, .pdf (≤5 MB, com texto extraível), .zip e arquivos de código.';
+$string['extract_needs_review_preamble']  = 'Todos os arquivos enviados são ilegíveis. Formatos suportados: .txt, .md, .docx, .pptx, .odt, .odp, .ipynb, .pdf (≤5 MB, com texto extraível), .zip e arquivos de código.';
 $string['extract_skipped_list']           = 'Pulados: {$a}.';
 
 $string['extract_reason_docx_malformed']     = 'docx (não foi possível extrair; o arquivo pode estar corrompido)';
+$string['extract_reason_pptx_malformed']     = 'pptx (não foi possível extrair; o arquivo pode estar corrompido ou não ter texto)';
+$string['extract_reason_odf_malformed']      = '{$a} (não foi possível extrair; o arquivo pode estar corrompido ou não ter texto)';
 $string['extract_reason_ipynb_parse']        = 'ipynb (não foi possível parsear o JSON)';
 $string['extract_reason_pdf_too_large']      = 'pdf muito grande ({$a->actual} MB; máximo {$a->max} MB — ver README do plugin)';
 $string['extract_reason_pdf_no_text']        = 'pdf sem texto extraível (pode ser um escaneamento somente-imagem ou conteúdo corrompido)';
@@ -319,6 +346,42 @@ $string['extract_reason_zip_empty']          = 'zip (vazio ou contém apenas arq
 $string['extract_reason_no_extension']       = 'arquivo sem extensão';
 $string['extract_reason_unknown_extension']  = 'extensão não suportada: {$a}';
 $string['extract_truncation_warning']        = '{$a->filename} truncado em {$a->chars} caracteres';
+$string['extract_ipynb_no_outputs']          = '{$a}: o notebook não tem saídas salvas (não foi executado antes de ser salvo ou as saídas foram apagadas), então a IA não consegue ver se o código funciona nem quais resultados ele dá.';
 
 // Confirmação inline ao reavaliar uma linha já publicada.
 $string['confirm_regrade_published'] = 'Este envio já está publicado. Reavaliar com IA? A nota atual no livro de notas não será alterada, mas o estado voltará a "Proposta IA" até que você aprove novamente.';
+
+// Class report (report.php).
+$string['classreport_backtopanel'] = '← Voltar ao AI Grader Pro';
+$string['classreport_erroraicall'] = 'O provedor de IA não conseguiu redigir o relatório: {$a}';
+$string['classreport_errornotenough'] = 'São necessários pelo menos {$a} envios avaliados com o AI Grader Pro para redigir um relatório da turma.';
+$string['classreport_errorsummaryformat'] = 'Não foi possível ler a resposta da IA como um relatório. Tente novamente.';
+$string['classreport_generate'] = 'Gerar relatório';
+$string['classreport_generate_note'] = 'Usa uma chamada à IA. A IA recebe apenas as notas e o feedback, não os envios.';
+$string['classreport_generate_update'] = 'Atualizar relatório';
+$string['classreport_history_heading'] = 'Relatórios anteriores';
+$string['classreport_msg_generated'] = 'Relatório da turma gerado.';
+$string['privacy:metadata:ai_subsystem:report_feedback'] = 'Nota, pontos fortes e pontos a melhorar de cada envio avaliado, numerados, com o nome dos alunos substituído se a configuração "Não enviar o nome do aluno para a IA" do AI Grader Pro estiver ativada.';
+$string['privacy:metadata:report'] = 'Relatórios de turma: um resumo redigido por IA de como a turma se saiu em uma tarefa.';
+$string['privacy:metadata:report:summary'] = 'O resumo, que descreve a turma como um todo, não alunos individuais.';
+$string['privacy:metadata:report:timecreated'] = 'Quando o relatório foi gerado.';
+$string['privacy:metadata:report:userid'] = 'O professor que gerou o relatório.';
+$string['classreport_menu'] = 'Relatório da turma';
+$string['classreport_title'] = 'Relatório da turma: {$a}';
+$string['classreport_stats_count'] = '{$a->count} envios avaliados com o AI Grader Pro, {$a->reviewed} deles revisados pelo professor.';
+$string['classreport_stats_criteria'] = 'Média por critério (do mais fraco ao mais forte)';
+$string['classreport_stats_distribution'] = 'Distribuição das notas';
+$string['classreport_stats_heading'] = 'Estatísticas da turma';
+$string['classreport_stats_mean'] = 'Média';
+$string['classreport_stats_median'] = 'Mediana';
+$string['classreport_stats_none'] = 'Ainda não há envios avaliados com o AI Grader Pro.';
+$string['classreport_stats_range'] = 'Mínima – máxima';
+$string['classreport_summary_disclaimer'] = 'Redigido por IA a partir das notas e do feedback da turma. Revise-o antes de compartilhá-lo.';
+$string['classreport_summary_gap_count'] = 'cerca de {$a} envios';
+$string['classreport_summary_gaps'] = 'Lacunas mais frequentes';
+$string['classreport_summary_generatedinfo'] = 'Gerado em {$a->date} por {$a->user} a partir de {$a->submissions} envios avaliados.';
+$string['classreport_summary_heading'] = 'Resumo executivo';
+$string['classreport_summary_nextsteps'] = 'Próximos passos sugeridos';
+$string['classreport_summary_none'] = 'Ainda não há resumo. Gere um para ver as lacunas mais frequentes da turma e o que reforçar.';
+$string['classreport_summary_strengths'] = 'O que a turma fez bem';
+$string['classreport_summary_topics'] = 'Temas a reforçar em aula';

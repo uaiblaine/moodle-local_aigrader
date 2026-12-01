@@ -7,10 +7,15 @@ edits if needed, and decides whether to publish. Nothing reaches the
 gradebook without an explicit teacher click.
 
 [![CI](https://github.com/HernanDiaz/moodle-local_aigrader/actions/workflows/moodle-ci.yml/badge.svg)](https://github.com/HernanDiaz/moodle-local_aigrader/actions/workflows/moodle-ci.yml)
-[![Tests](https://img.shields.io/badge/PHPUnit-85%20tests%20passing-brightgreen)](#tests)
+[![Tests](https://img.shields.io/badge/PHPUnit-148%20tests%20passing-brightgreen)](#tests)
 [![Code style](https://img.shields.io/badge/phpcs-0%20errors-brightgreen)](#code-quality)
 [![Languages](https://img.shields.io/badge/i18n-5%20languages-blue)](#features)
 [![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23644599.svg)](https://doi.org/10.5281/zenodo.23644599)
+
+**Watch the 2-minute video demo** (English, with Spanish subtitles):
+
+<a href="https://youtu.be/5whb8pkGnfM"><img src="docs/media/aigrader_video.jpg" alt="AI Grader Pro video demo on YouTube" width="480"></a>
 
 ---
 
@@ -20,9 +25,12 @@ gradebook without an explicit teacher click.
   edit page ("Eres profesor de la microcredencial de IA. Evalúa esta
   práctica final…"). No rigid rubric grid required — the LLM is good at
   reading nuanced prose.
-- When a student submits, the plugin extracts text from their files
-  (`.txt`, `.md`, `.docx`, `.ipynb`, `.zip`, `.pdf` up to 5 MB, plus
-  source-code files in 20+ languages), builds a prompt combining the
+- When the teacher clicks **Grade with AI** (for one or many
+  submissions), or as soon as a student submits if the teacher turned
+  on automatic grading, the plugin extracts text from the submission
+  (`.txt`, `.md`, `.docx`, `.pptx`, `.odt`, `.odp`, `.ipynb`, `.zip`,
+  `.pdf` up to 5 MB, plus source-code files in 20+ languages), replaces
+  the student's name with `[STUDENT]`, builds a prompt combining the
   teacher's criteria with the extracted content, and calls the
   configured LLM provider via Moodle's AI Subsystem.
 - The proposal — a grade, per-criterion scores, strengths, areas for
@@ -43,7 +51,7 @@ gradebook without an explicit teacher click.
 By design, the AI never writes a grade to the gradebook directly. The
 plugin stores its proposal in its own table (`local_aigrader_submission`)
 with status `ai_proposed`; the row only becomes `published` after the
-teacher clicks **Aprobar y publicar**. The `final_grader` column always
+teacher clicks **Approve and publish**. The `final_grader` column always
 contains the teacher's `user.id`, never a system id.
 
 ## Features
@@ -51,8 +59,24 @@ contains the teacher's `user.id`, never a system id.
 - 🧠 **Multi-LLM** via Moodle's AI Subsystem — OpenAI, Azure OpenAI,
   Groq, any provider that implements the AI provider contract.
 - 📄 **File-format coverage**: online text, plain text, Markdown, Word
-  (`.docx`), Jupyter notebooks (`.ipynb`), PDF (text-based, up to 5 MB),
-  ZIP archives (recursed), and 20+ source-code languages.
+  (`.docx`), PowerPoint (`.pptx`, with speaker notes), OpenDocument text
+  and presentations (`.odt`, `.odp`), Jupyter notebooks (`.ipynb`), PDF
+  (text-based, up to 5 MB), ZIP archives (including the office
+  documents inside them), and 20+ source-code languages.
+- 📈 **Class report**: per-assignment statistics (average, median,
+  distribution, weakest criteria) and an AI-written executive summary
+  of the class — common gaps and how often they appear, what the class
+  did well, topics to reinforce and next steps. The AI receives only
+  the anonymised grades and feedback, never the submissions.
+- ⚡ **Automatic grading on submission** (per assignment, off by
+  default): the proposal is waiting when the teacher opens the panel.
+  Proposals the teacher already reviewed or published are never
+  replaced.
+- 📋 **Copy criteria from another assignment** in the same course or
+  in another course the teacher teaches.
+- 🙈 **Student names kept out of the AI**: name, email, username and ID
+  number are replaced with `[STUDENT]` before anything is sent to the
+  provider, also in file names (site setting, on by default).
 - 🗜️ **Notebook truncation**: Jupyter outputs longer than 30 lines /
   1500 chars per cell get head+tail truncation with a marker. A Fashion-
   MNIST notebook with 50 epochs × 1875 batches still fits comfortably
@@ -74,17 +98,28 @@ contains the teacher's `user.id`, never a system id.
   and a counter banner of clickable status chips that filter the
   view (ai_proposed / teacher_reviewed / published / problems / none).
 - 🌐 **i18n**: ships with English, Spanish, Brazilian Portuguese,
-  Catalan and French — all 194 strings, full key parity. Other
+  Catalan and French — all 250 strings, full key parity. Other
   languages welcome via PR or via AMOS once on the Plugin Directory.
+- 🎯 **Grades on the assignment's own scale**: the AI reasons on 0-10,
+  the teacher sees and publishes "80 / 100" on an assignment out of
+  100, or the scale item on an assignment graded with a scale.
+  Assignments with a rubric or marking guide are graded in Moodle's
+  grader (the AI proposal stays as guidance).
+- 🏫 **Choose where it is available**: the site administrator can limit
+  the plugin to some course categories or courses.
+- 💾 **Backup and restore**: the configuration travels with backups,
+  imports and duplications; with user data, so do the proposals,
+  teacher decisions and audit log.
 - 🛡️ **Privacy provider** implementing GDPR Art. 15 (data export),
   Art. 17 (deletion) and the AI Act Annex III audit trail.
-- ✅ **Tested**: 85 PHPUnit tests + 2 Behat scenarios covering the most
-  fragile integration point (the hook into `mod_assign`'s edit form).
+- ✅ **Tested**: 148 PHPUnit tests + 18 Behat scenarios, on Moodle 4.5,
+  5.0, 5.1, 5.2 and 5.3 in CI.
 
 ## Requirements
 
-- Moodle **4.5 LTS** or later (`$plugin->requires = 2024100700`).
-- PHP **8.2** or later.
+- Moodle **4.5 LTS** or later (`$plugin->requires = 2024100700`);
+  tested on 4.5, 5.0, 5.1, 5.2 and 5.3.
+- The PHP version your Moodle requires (8.1+ on 4.5, 8.3+ on 5.2).
 - An LLM provider configured through *Site administration → AI →
   Providers*. The plugin uses the `generate_text` action of the AI
   Subsystem so any provider exposing it works (OpenAI, Azure OpenAI,
@@ -96,10 +131,14 @@ contains the teacher's `user.id`, never a system id.
 
 ## Installation
 
-### From the Moodle Plugins Directory (recommended)
+The [user guide](docs/user-guide.md) covers installation, provider
+setup, the whole grading flow and a complete step-by-step example for a
+test site.
 
-1. Site administration → Plugins → Install plugins.
-2. Search for "AI Grader Pro", click Install.
+### From the Moodle Marketplace (recommended)
+
+1. Download the ZIP of "AI Grader Pro" from the Moodle Marketplace.
+2. Site administration → Plugins → Install plugins → upload the ZIP.
 3. Confirm the upgrade prompt.
 
 ### Manual
@@ -107,8 +146,10 @@ contains the teacher's `user.id`, never a system id.
 ```bash
 cd /path/to/moodle/local
 git clone https://github.com/HernanDiaz/moodle-local_aigrader.git aigrader
-# or unzip the release ZIP into local/aigrader/
+# or unzip the ZIP of a GitHub release into local/aigrader/
 ```
+
+On Moodle 5.1 and later the plugin goes in `public/local/aigrader/`.
 
 Then visit `/admin/index.php` as a site administrator to apply the
 upgrade.
@@ -117,16 +158,28 @@ upgrade.
 
 ### 1. Pick an LLM provider
 
-Site administration → AI → Providers → enable a provider, paste the API
-key, set the default model. The plugin uses whatever the AI Subsystem
-returns; no provider lock-in.
+Site administration → General → AI → AI providers → enable a provider
+(on Moodle 5.0+, create a provider instance), paste the API key, and
+check that its **Generate text** action is enabled with the model you
+want. The plugin uses whatever the AI Subsystem returns; no provider
+lock-in. Step-by-step instructions, including Groq's free tier through
+the OpenAI provider, are in the
+[user guide](docs/user-guide.md#3-configure-an-ai-provider).
 
-### 2. Per-assignment setup
+### 2. Choose where it is available (optional)
+
+Site administration → Plugins → Local plugins → AI Grader Pro →
+**Where AI Grader Pro is available**: pick course categories
+(subcategories included) and/or list course short names. Leave both
+empty to make it available in every course.
+
+### 3. Per-assignment setup
 
 Open any assignment → edit settings → expand **AI Grader Pro**:
 
-- Tick **Enable AI Grader Pro on this assignment**.
-- Write your **Evaluation criteria** in plain prose. Be specific.
+- Tick **Enable AI-assisted grading for this assignment**.
+- Write your **Evaluation criteria** in plain prose, or use **Copy
+  criteria from** to start from another assignment's. Be specific.
   Example:
 
   ```
@@ -142,35 +195,45 @@ Open any assignment → edit settings → expand **AI Grader Pro**:
   - ...
   ```
 
+- Optionally tick **Grade automatically when a student submits**.
 - Save the assignment.
 
-### 3. Triggering grading
+### 4. Triggering grading
 
-When a student submits, the plugin enqueues an adhoc task that calls
-the LLM on the next cron tick (≤60 s on a healthy site). The teacher
-can also trigger grading manually from the **AI Grader Pro** tab on the
-assignment.
+From the **AI Grader Pro** page of the assignment, click **Grade with
+AI** on a submission, or select several and use the bulk action (more
+than 5 are queued as background tasks). With **Grade automatically when
+a student submits**, each submission queues an adhoc task that calls
+the LLM on the next cron run (≤60 s on a healthy site); the task runs
+as the teacher who turned the option on.
 
 ## Usage flow
 
 1. Student submits files (or online text) as usual.
-2. Plugin enqueues `\local_aigrader\task\grade_submission`.
-3. Cron runs it: extract → build prompt → call LLM → parse response →
-   store proposal with `status = 'ai_proposed'`.
-4. Teacher visits the **AI Grader Pro** tab, sees the list of proposals.
-5. Teacher clicks **Revisar →**, sees the LLM's grade, strengths,
+2. The teacher clicks **Grade with AI**, or, with automatic grading on,
+   the plugin enqueues `\local_aigrader\task\grade_submission`.
+3. The plugin extracts the text, replaces the student's name, builds the
+   prompt, calls the LLM, parses the response and stores the proposal
+   with `status = 'ai_proposed'`.
+4. Teacher opens **AI Grader Pro** from the assignment's *More* menu and
+   sees the list of proposals.
+5. Teacher clicks **Review**, sees the LLM's grade, strengths,
    improvements, justification. All editable.
-6. Teacher clicks **Aprobar y publicar** — grade lands in the gradebook
+6. Teacher clicks **Approve and publish** — grade lands in the gradebook
    via `\assign::save_grade()`, `submission_graded` event fires,
-   student sees the result.
+   student sees the result. **Save without publishing** keeps the edits
+   as a draft instead.
+7. Once at least 3 submissions are graded, **Class report** shows the
+   class statistics and, with one more AI call, a summary of strengths,
+   common gaps and topics to reinforce.
 
 ## Capabilities
 
 | Capability                 | Default                       | What it allows                                          |
 |----------------------------|-------------------------------|---------------------------------------------------------|
 | `local/aigrader:use`       | editingteacher, manager       | Use AI grading on an assignment submission              |
-| `local/aigrader:configure` | editingteacher, manager       | Configure criteria, model, language for an assignment   |
-| `local/aigrader:viewlog`   | manager                       | View the full audit log (system-wide)                   |
+| `local/aigrader:configure` | editingteacher, manager       | Enable AI grading, write criteria, set feedback language |
+| `local/aigrader:viewlog`   | manager                       | Reserved for the audit log report (not used yet)        |
 
 ## Privacy
 
@@ -179,7 +242,11 @@ plain text, including code) and the teacher's evaluation criteria to
 the LLM provider configured in Moodle's AI Subsystem. The provider may
 process this in a jurisdiction other than the EU depending on the
 institution's choice; the site administrator is responsible for signing
-a DPA with the chosen provider.
+a DPA with the chosen provider. By default the student's name, email,
+username and ID number are replaced with `[STUDENT]` before the text is
+sent, also in file names (setting **Keep student names out of the
+AI**). Names written in other forms, such as initials or nicknames, can
+still get through.
 
 The plugin's Privacy provider implements:
 
@@ -205,12 +272,13 @@ vendor/bin/phpunit --testsuite local_aigrader_testsuite
 vendor/bin/behat --tags @local_aigrader
 ```
 
-Current status: 85 PHPUnit tests + 2 Behat scenarios, all passing.
+Current status: 148 PHPUnit tests + 18 Behat scenarios, all passing.
 
 For manual end-to-end smoke testing (after an upgrade, or during
-peer review), see [TESTPLAN.md](TESTPLAN.md) — 18 scenarios walking
+peer review), see [TESTPLAN.md](TESTPLAN.md) — 24 scenarios walking
 through install, configure, grade, publish, bulk, filter, error
-paths, privacy export and uninstall.
+paths, privacy export, backup/restore, file formats, automatic
+grading, copying criteria, name removal, class report and uninstall.
 
 ## Code quality
 
@@ -228,6 +296,29 @@ strings).
 See [CHANGELOG.md](CHANGELOG.md) for the full release history.
 Highlights:
 
+- **v1.2.0** — First stable release. Jupyter notebooks without saved
+  outputs are flagged: the AI is told that the file does not show
+  whether the code runs or what it produces, and the teacher sees a
+  warning on the review page.
+- **v1.1.2-beta** — The "AI grading completed" message names the
+  Review button correctly in English, Spanish and Catalan. New user
+  guide, citation metadata (`CITATION.cff`), code of conduct and an
+  English test plan.
+- **v1.1.1-beta** — Criterion names follow the teacher's wording and
+  language, and stay the same across the submissions of an assignment,
+  so the class report averages each criterion once. Spanish accents
+  restored in older strings.
+- **v1.1.0-beta** — Class report: statistics and an AI-written
+  executive summary of how the class did on each assignment.
+- **v1.0.28-beta** — PowerPoint and OpenDocument files (also inside
+  ZIPs). Automatic grading when a student submits. Copy criteria from
+  another assignment. Student names replaced with `[STUDENT]` before
+  anything is sent to the AI.
+- **v1.0.27-beta** — Fixes backups (v1.0.26 broke the backup of every
+  activity). Grades shown and published on the assignment's own scale.
+  Availability per category/course. Proposals and audit log included
+  in backups with user data. Tested on Moodle 5.1 and 5.2.
+- **v1.0.26-beta** — Assignment configuration included in backups.
 - **v1.0.17-beta** — Brazilian Portuguese (`pt_br`), Catalan (`ca`)
   and French (`fr`) translations. Full key parity (194 strings each).
 - **v1.0.16-beta** — The third action on the review form is now a
@@ -268,6 +359,27 @@ Highlights:
 - **v1.0.0-beta** — First pilot-ready release with full Privacy
   provider and Behat coverage.
 
+## Citing AI Grader Pro
+
+If you use AI Grader Pro in teaching or research, please cite it. The
+citation metadata is in [CITATION.cff](CITATION.cff), so GitHub's "Cite
+this repository" button gives APA and BibTeX versions.
+
+> Díaz Rodríguez, H. (2026). *AI Grader Pro: AI-assisted grading for
+> Moodle assignments* (Version 1.2.0) [Computer software].
+> https://doi.org/10.5281/zenodo.23644599
+
+```bibtex
+@software{diazrodriguez_aigraderpro_2026,
+  author  = {Díaz Rodríguez, Hernán},
+  title   = {{AI Grader Pro: AI-assisted grading for Moodle assignments}},
+  year    = {2026},
+  version = {1.2.0},
+  doi     = {10.5281/zenodo.23644599},
+  url     = {https://github.com/HernanDiaz/moodle-local_aigrader}
+}
+```
+
 ## License
 
 GPL-3.0-or-later. See [LICENSE](LICENSE).
@@ -279,7 +391,6 @@ GPL-3.0+.
 
 ## Support
 
-- Issues: https://github.com/HernanDiaz/moodle-local_aigrader/issues
-- The plugin is maintained by the original author. Commercial support
-  contracts, custom rubric design, and managed-LLM-endpoint hosting
-  are available — contact the maintainer through the repo.
+- Bugs and ideas for new features:
+  https://github.com/HernanDiaz/moodle-local_aigrader/issues/new/choose
+  — every suggestion is read.

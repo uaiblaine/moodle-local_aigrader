@@ -48,6 +48,7 @@ require_login($course, false, $cm);
 
 $context = context_module::instance($cm->id);
 require_capability('local/aigrader:use', $context);
+\local_aigrader\availability::require_available_in_course($course);
 
 $assign = $DB->get_record('assign', ['id' => $cm->instance], '*', MUST_EXIST);
 $config = $DB->get_record('local_aigrader_assign', ['assignid' => $assign->id]);
@@ -283,6 +284,16 @@ if ($totalrows === 0) {
     exit;
 }
 
+// The class report summarises the whole assignment.
+echo html_writer::div(
+    html_writer::link(
+        new moodle_url('/local/aigrader/report.php', ['cmid' => $cmid]),
+        get_string('classreport_menu', 'local_aigrader'),
+        ['class' => 'btn btn-outline-primary']
+    ),
+    'mb-3'
+);
+
 // Auto-refresh while any grading is in flight. With pagination the
 // teacher might not see the pending row on the current page, but we
 // still want to keep the counter chip live — hence: trigger off the
@@ -485,7 +496,7 @@ echo html_writer::end_tag('form');
 // -------------------------------------------------------------------.
 // The table itself.
 // -------------------------------------------------------------------.
-$table = new manage_table($cmid);
+$table = new manage_table($cmid, \local_aigrader\grading_scale::for_assign($assign, $context));
 $table->define_baseurl($pageurl);
 
 // SQL pieces. Note: table_sql appends its own ORDER BY (via the
